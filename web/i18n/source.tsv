@@ -1,0 +1,322 @@
+pt-PT	en	es	fr	de	it	zh-CN	ja
+{d} d {h} h	{d} d {h} h	{d} d {h} h	{d} j {h} h	{d} T {h} Std	{d} g {h} h	{d} 天 {h} 小时	{d} 日 {h} 時間
+{h} h {m} min	{h} h {m} min	{h} h {m} min	{h} h {m} min	{h} Std {m} Min	{h} h {m} min	{h} 小时 {m} 分	{h} 時間 {m} 分
+{m} min	{m} min	{m} min	{m} min	{m} Min	{m} min	{m} 分钟	{m} 分
+Confirmar	Confirm	Confirmar	Confirmer	Bestätigen	Conferma	确认	確認
+Cancelar	Cancel	Cancelar	Annuler	Abbrechen	Annulla	取消	キャンセル
+Guardar	Save	Guardar	Enregistrer	Speichern	Salva	保存	保存
+Suave	Smooth	Suave	Lisse	Weich	Morbido	平滑	なめらか
+Nítido	Sharp	Nítido	Net	Scharf	Nitido	锐利	シャープ
+sem imagem	no image	sin imagen	pas d'image	kein Bild	nessuna immagine	无图片	画像なし
+Qualidade da ampliação	Upscaling quality	Calidad del escalado	Qualité de l'agrandissement	Skalierungsqualität	Qualità dell'ingrandimento	放大质量	拡大の画質
+Remover {name}?	Remove {name}?	¿Quitar {name}?	Supprimer {name} ?	{name} entfernen?	Rimuovere {name}?	移除 {name}？	{name} を削除しますか？
+Início	Home	Inicio	Accueil	Start	Home	首页	ホーム
+Loja	Store	Tienda	Boutique	Store	Store	商店	ストア
+Instaladas	Installed	Instaladas	Installées	Installiert	Installate	已安装	インストール済み
+Ecrã	Screen	Pantalla	Écran	Bildschirm	Schermo	屏幕	画面
+Ficheiros	Files	Archivos	Fichiers	Dateien	File	文件	ファイル
+Dispositivo	Device	Dispositivo	Appareil	Gerät	Dispositivo	设备	デバイス
+Tema automático	Automatic theme	Tema automático	Thème automatique	Automatisches Design	Tema automatico	自动主题	自動テーマ
+Tema claro	Light theme	Tema claro	Thème clair	Helles Design	Tema chiaro	浅色主题	ライトテーマ
+Tema escuro	Dark theme	Tema oscuro	Thème sombre	Dunkles Design	Tema scuro	深色主题	ダークテーマ
+Ligado	Connected	Conectado	Connecté	Verbunden	Connesso	已连接	接続済み
+A ligar…	Connecting…	Conectando…	Connexion…	Verbinde…	Connessione…	正在连接…	接続中…
+Sem ligação	Offline	Sin conexión	Hors ligne	Offline	Offline	未连接	オフライン
+Código inválido	Invalid code	Código no válido	Code invalide	Ungültiger Code	Codice non valido	代码无效	無効なコード
+Sem ligação ao CPZ — a tentar de novo…	No connection to the CPZ — retrying…	Sin conexión con el CPZ — reintentando…	Pas de connexion au CPZ — nouvel essai…	Keine Verbindung zum CPZ — neuer Versuch…	Nessuna connessione al CPZ — nuovo tentativo…	与 CPZ 断开连接 — 正在重试…	CPZ に接続できません — 再試行中…
+Mais	More	Más	Plus	Mehr	Altro	更多	その他
+Som do CPZ	CPZ audio	Audio del CPZ	Son du CPZ	CPZ-Ton	Audio del CPZ	CPZ 声音	CPZ の音声
+Parar	Stop	Detener	Arrêter	Stopp	Ferma	停止	停止
+Enviar e descarregar ficheiros	Upload and download files	Subir y descargar archivos	Envoyer et télécharger des fichiers	Dateien hoch- und herunterladen	Carica e scarica file	上传和下载文件	ファイルのアップロードとダウンロード
+Mensagens do sistema em direto	Live system messages	Mensajes del sistema en directo	Messages système en direct	Systemmeldungen live	Messaggi di sistema in diretta	实时系统消息	システムメッセージ（ライブ）
+Wi-Fi, energia e aparência	Wi-Fi, power and appearance	Wi-Fi, energía y apariencia	Wi-Fi, alimentation et apparence	WLAN, Energie und Darstellung	Wi-Fi, alimentazione e aspetto	Wi-Fi、电源和外观	Wi-Fi・電源・外観
+Fechar	Close	Cerrar	Fermer	Schließen	Chiudi	关闭	閉じる
+sem screenshots	no screenshots	sin capturas	pas de captures	keine Screenshots	nessuno screenshot	无截图	スクリーンショットなし
+Em fila	Queued	En cola	En attente	In Warteschlange	In coda	排队中	待機中
+A descarregar	Downloading	Descargando	Téléchargement	Lädt herunter	Download	下载中	ダウンロード中
+A verificar	Verifying	Verificando	Vérification	Prüfe	Verifica	校验中	検証中
+A instalar	Installing	Instalando	Installation	Installiere	Installazione	安装中	インストール中
+A remover	Removing	Quitando	Suppression	Entferne	Rimozione	移除中	削除中
+A trabalhar	Working	Trabajando	En cours	Arbeite	In corso	处理中	処理中
+Atualizar	Update	Actualizar	Mettre à jour	Aktualisieren	Aggiorna	更新	アップデート
+Instalada	Installed	Instalada	Installée	Installiert	Installata	已安装	インストール済み
+Instalar	Install	Instalar	Installer	Installieren	Installa	安装	インストール
+Screenshot de {name}	Screenshot of {name}	Captura de {name}	Capture de {name}	Screenshot von {name}	Screenshot di {name}	{name} 的截图	{name} のスクリーンショット
+Desconhecido	Unknown	Desconocido	Inconnu	Unbekannt	Sconosciuto	未知	不明
+Teclado do CardputerZero	CardputerZero keyboard	Teclado del CardputerZero	Clavier du CardputerZero	CardputerZero-Tastatur	Tastiera del CardputerZero	CardputerZero 键盘	CardputerZero のキーボード
+Procurar apps, autores, categorias ou código…	Search apps, authors, categories or code…	Busca apps, autores, categorías o código…	Rechercher apps, auteurs, catégories ou code…	Apps, Autoren, Kategorien oder Code suchen…	Cerca app, autori, categorie o codice…	搜索应用、作者、分类或代码…	アプリ・作者・カテゴリ・コードを検索…
+Procurar na loja	Search the store	Buscar en la tienda	Rechercher dans la boutique	Im Store suchen	Cerca nello store	搜索商店	ストアを検索
+Categorias	Categories	Categorías	Catégories	Kategorien	Categorie	分类	カテゴリ
+Todas	All	Todas	Toutes	Alle	Tutte	全部	すべて
+Ordenar	Sort	Ordenar	Trier	Sortieren	Ordina	排序	並べ替え
+Mostrar	Show	Mostrar	Afficher	Anzeigen	Mostra	显示	表示
+Por instalar	Not installed	Sin instalar	Non installées	Nicht installiert	Da installare	未安装	未インストール
+Atualizada recentemente	Recently updated	Actualizada recientemente	Mise à jour récemment	Kürzlich aktualisiert	Aggiornata di recente	最近更新	最近更新
+Ver todas	See all	Ver todas	Tout voir	Alle ansehen	Vedi tutte	查看全部	すべて見る
+A carregar a loja…	Loading the store…	Cargando la tienda…	Chargement de la boutique…	Store wird geladen…	Caricamento dello store…	正在加载商店…	ストアを読み込み中…
+A loja não carregou	The store didn't load	La tienda no cargó	La boutique ne s'est pas chargée	Der Store wurde nicht geladen	Lo store non si è caricato	商店加载失败	ストアを読み込めませんでした
+O CPZ precisa de internet para obter o catálogo oficial.	The CPZ needs internet to get the official catalogue.	El CPZ necesita internet para obtener el catálogo oficial.	Le CPZ a besoin d'internet pour obtenir le catalogue officiel.	Der CPZ braucht Internet für den offiziellen Katalog.	Il CPZ ha bisogno di internet per il catalogo ufficiale.	CPZ 需要联网才能获取官方目录。	公式カタログの取得には CPZ のインターネット接続が必要です。
+Tentar de novo	Try again	Reintentar	Réessayer	Erneut versuchen	Riprova	重试	再試行
+1 app	1 app	1 app	1 app	1 App	1 app	1 个应用	1 個のアプリ
+{n} apps	{n} apps	{n} apps	{n} apps	{n} Apps	{n} app	{n} 个应用	{n} 個のアプリ
+Novidades	New	Novedades	Nouveautés	Neu	Novità	新上架	新着
+Todas as apps	All apps	Todas las apps	Toutes les apps	Alle Apps	Tutte le app	全部应用	すべてのアプリ
+instaladas	installed	instaladas	installées	installiert	installate	已安装	インストール済み
+por instalar	not installed	sin instalar	non installées	nicht installiert	da installare	未安装	未インストール
+Resultados	Results	Resultados	Résultats	Ergebnisse	Risultati	结果	結果
+Limpar filtros	Clear filters	Quitar filtros	Effacer les filtres	Filter zurücksetzen	Cancella filtri	清除筛选	フィルターをクリア
+Nada encontrado	Nothing found	No se encontró nada	Aucun résultat	Nichts gefunden	Nessun risultato	未找到	見つかりません
+Tenta outras palavras, o nome do autor ou o código de 4 letras da app.	Try other words, the author's name or the app's 4-letter code.	Prueba otras palabras, el nombre del autor o el código de 4 letras de la app.	Essaie d'autres mots, le nom de l'auteur ou le code à 4 lettres de l'app.	Versuche andere Wörter, den Autor oder den 4-stelligen App-Code.	Prova altre parole, il nome dell'autore o il codice di 4 lettere dell'app.	试试其他关键词、作者名或应用的 4 位代码。	別のキーワード、作者名、アプリの4文字コードを試してください。
+Não há apps com estes filtros.	No apps match these filters.	No hay apps con estos filtros.	Aucune app avec ces filtres.	Keine Apps mit diesen Filtern.	Nessuna app con questi filtri.	没有符合筛选条件的应用。	条件に合うアプリはありません。
+Atualizar catálogo	Refresh catalogue	Actualizar catálogo	Actualiser le catalogue	Katalog aktualisieren	Aggiorna catalogo	刷新目录	カタログを更新
+Caminho	Path	Ruta	Chemin	Pfad	Percorso	路径	パス
+A carregar…	Loading…	Cargando…	Chargement…	Lädt…	Caricamento…	加载中…	読み込み中…
+Não foi possível abrir a pasta	Couldn't open the folder	No se pudo abrir la carpeta	Impossible d'ouvrir le dossier	Ordner konnte nicht geöffnet werden	Impossibile aprire la cartella	无法打开文件夹	フォルダーを開けません
+Pasta vazia	Empty folder	Carpeta vacía	Dossier vide	Leerer Ordner	Cartella vuota	空文件夹	空のフォルダー
+Usa o botão Enviar para pôr aqui ficheiros.	Use the Upload button to add files here.	Usa el botón Subir para añadir archivos aquí.	Utilise le bouton Envoyer pour ajouter des fichiers.	Nutze „Hochladen“, um Dateien hinzuzufügen.	Usa il pulsante Carica per aggiungere file.	点击“上传”按钮添加文件。	「アップロード」ボタンでファイルを追加できます。
+Arrasta ficheiros para aqui para os enviares para o CPZ.	Drag files here to send them to the CPZ.	Arrastra archivos aquí para enviarlos al CPZ.	Glisse des fichiers ici pour les envoyer au CPZ.	Dateien hierher ziehen, um sie an den CPZ zu senden.	Trascina qui i file per inviarli al CPZ.	将文件拖到这里即可发送到 CPZ。	ここにファイルをドラッグすると CPZ に送信します。
+{n} ficheiros ocultos	{n} hidden files	{n} archivos ocultos	{n} fichiers cachés	{n} versteckte Dateien	{n} file nascosti	{n} 个隐藏文件	隠しファイル {n} 個
+Descarregar	Download	Descargar	Télécharger	Herunterladen	Scarica	下载	ダウンロード
+Mudar o nome	Rename	Cambiar nombre	Renommer	Umbenennen	Rinomina	重命名	名前を変更
+Novo nome	New name	Nuevo nombre	Nouveau nom	Neuer Name	Nuovo nome	新名称	新しい名前
+Mudar	Rename	Cambiar	Renommer	Umbenennen	Rinomina	重命名	変更
+Apagar	Delete	Eliminar	Supprimer	Löschen	Elimina	删除	削除
+Apagar “{name}”?	Delete “{name}”?	¿Eliminar «{name}»?	Supprimer « {name} » ?	„{name}“ löschen?	Eliminare “{name}”?	删除“{name}”？	「{name}」を削除しますか？
+A pasta e tudo o que tem dentro vão ser apagados.	The folder and everything in it will be deleted.	Se eliminará la carpeta y todo su contenido.	Le dossier et tout son contenu seront supprimés.	Der Ordner und sein gesamter Inhalt werden gelöscht.	La cartella e tutto il suo contenuto verranno eliminati.	文件夹及其中所有内容将被删除。	フォルダーと中身がすべて削除されます。
+Esta ação não se pode desfazer.	This can't be undone.	Esta acción no se puede deshacer.	Cette action est irréversible.	Das kann nicht rückgängig gemacht werden.	L'azione non può essere annullata.	此操作无法撤销。	この操作は元に戻せません。
+Apagado	Deleted	Eliminado	Supprimé	Gelöscht	Eliminato	已删除	削除しました
+Pasta acima	Parent folder	Carpeta superior	Dossier parent	Übergeordneter Ordner	Cartella superiore	上级文件夹	上のフォルダー
+A enviar {name} · {a} de {b}	Uploading {name} · {a} of {b}	Subiendo {name} · {a} de {b}	Envoi de {name} · {a} sur {b}	Lade {name} hoch · {a} von {b}	Caricamento di {name} · {a} di {b}	正在上传 {name} · {a} / {b}	{name} を送信中 · {a} / {b}
+{n} ficheiros enviados	{n} files uploaded	{n} archivos subidos	{n} fichiers envoyés	{n} Dateien hochgeladen	{n} file caricati	已上传 {n} 个文件	{n} 個のファイルを送信しました
+Ficheiro enviado	File uploaded	Archivo subido	Fichier envoyé	Datei hochgeladen	File caricato	文件已上传	ファイルを送信しました
+A tua pasta pessoal no CPZ	Your home folder on the CPZ	Tu carpeta personal en el CPZ	Ton dossier personnel sur le CPZ	Dein Home-Ordner auf dem CPZ	La tua cartella personale sul CPZ	你在 CPZ 上的个人文件夹	CPZ のホームフォルダー
+Mostrar ficheiros ocultos	Show hidden files	Mostrar archivos ocultos	Afficher les fichiers cachés	Versteckte Dateien anzeigen	Mostra file nascosti	显示隐藏文件	隠しファイルを表示
+Nova pasta	New folder	Nueva carpeta	Nouveau dossier	Neuer Ordner	Nuova cartella	新建文件夹	新しいフォルダー
+Nome da pasta	Folder name	Nombre de la carpeta	Nom du dossier	Ordnername	Nome della cartella	文件夹名称	フォルダー名
+Criar	Create	Crear	Créer	Erstellen	Crea	创建	作成
+Enviar	Upload	Subir	Envoyer	Hochladen	Carica	上传	アップロード
+A procurar redes…	Searching for networks…	Buscando redes…	Recherche de réseaux…	Suche Netzwerke…	Ricerca reti…	正在搜索网络…	ネットワークを検索中…
+Nenhuma rede encontrada	No networks found	No se encontraron redes	Aucun réseau trouvé	Keine Netzwerke gefunden	Nessuna rete trovata	未找到网络	ネットワークが見つかりません
+Aberta	Open	Abierta	Ouvert	Offen	Aperta	开放	オープン
+Ligar	Connect	Conectar	Connecter	Verbinden	Connetti	连接	接続
+Não foi possível procurar redes	Couldn't search for networks	No se pudieron buscar redes	Impossible de rechercher des réseaux	Netzwerksuche fehlgeschlagen	Impossibile cercare reti	无法搜索网络	ネットワークを検索できません
+Atenção: se o CPZ mudar de rede, esta página perde a ligação até estares na mesma rede.	Heads up: if the CPZ changes network, this page loses the connection until you're on the same network.	Atención: si el CPZ cambia de red, esta página perderá la conexión hasta que estés en la misma red.	Attention : si le CPZ change de réseau, cette page perd la connexion jusqu'à ce que tu sois sur le même réseau.	Achtung: Wechselt der CPZ das Netz, verliert diese Seite die Verbindung, bis du im selben Netz bist.	Attenzione: se il CPZ cambia rete, questa pagina perde la connessione finché non sei sulla stessa rete.	注意：如果 CPZ 切换网络，本页面将断开，直到你连接到同一网络。	注意：CPZ のネットワークが変わると、同じネットワークに接続するまでこのページは切断されます。
+Ligar a “{ssid}”	Connect to “{ssid}”	Conectar a «{ssid}»	Se connecter à « {ssid} »	Mit „{ssid}“ verbinden	Connetti a “{ssid}”	连接到“{ssid}”	「{ssid}」に接続
+A ligar a {ssid}…	Connecting to {ssid}…	Conectando a {ssid}…	Connexion à {ssid}…	Verbinde mit {ssid}…	Connessione a {ssid}…	正在连接 {ssid}…	{ssid} に接続中…
+Ligado a {ssid}	Connected to {ssid}	Conectado a {ssid}	Connecté à {ssid}	Mit {ssid} verbunden	Connesso a {ssid}	已连接到 {ssid}	{ssid} に接続しました
+Comando enviado	Command sent	Orden enviada	Commande envoyée	Befehl gesendet	Comando inviato	命令已发送	コマンドを送信しました
+Catálogo oficial do CardputerZero · {n} apps em cache.	Official CardputerZero catalogue · {n} apps cached.	Catálogo oficial del CardputerZero · {n} apps en caché.	Catalogue officiel du CardputerZero · {n} apps en cache.	Offizieller CardputerZero-Katalog · {n} Apps im Cache.	Catalogo ufficiale CardputerZero · {n} app in cache.	CardputerZero 官方目录 · 已缓存 {n} 个应用。	CardputerZero 公式カタログ · {n} 個のアプリをキャッシュ済み。
+Endereço	Address	Dirección	Adresse	Adresse	Indirizzo	地址	アドレス
+Sistema	System	Sistema	Système	System	Sistema	系统	システム
+Rede, energia, loja e preferências	Network, power, store and preferences	Red, energía, tienda y preferencias	Réseau, alimentation, boutique et préférences	Netzwerk, Energie, Store und Einstellungen	Rete, alimentazione, store e preferenze	网络、电源、商店和偏好设置	ネットワーク・電源・ストア・設定
+Procurar	Scan	Buscar	Rechercher	Suchen	Cerca	搜索	検索
+Abrir noutro aparelho	Open on another device	Abrir en otro dispositivo	Ouvrir sur un autre appareil	Auf einem anderen Gerät öffnen	Apri su un altro dispositivo	在其他设备上打开	別のデバイスで開く
+QR para abrir o BlackLight	QR code to open BlackLight	Código QR para abrir BlackLight	QR code pour ouvrir BlackLight	QR-Code zum Öffnen von BlackLight	QR per aprire BlackLight	打开 BlackLight 的二维码	BlackLight を開く QR コード
+Aponta a câmara do telemóvel para o código. Abre o BlackLight já ligado a este CPZ, sem escrever nada.	Point your phone camera at the code. BlackLight opens already connected to this CPZ, no typing needed.	Apunta la cámara del móvil al código. BlackLight se abre ya conectado a este CPZ, sin escribir nada.	Pointe l'appareil photo du téléphone vers le code. BlackLight s'ouvre déjà connecté à ce CPZ, sans rien taper.	Richte die Handykamera auf den Code. BlackLight öffnet sich direkt mit diesem CPZ verbunden – ohne Tippen.	Inquadra il codice con la fotocamera del telefono. BlackLight si apre già collegato a questo CPZ, senza digitare nulla.	用手机相机扫描此码，BlackLight 会直接连接到这台 CPZ，无需输入。	スマホのカメラでコードを読み取ると、入力なしでこの CPZ に接続された BlackLight が開きます。
+O código dá acesso total ao CPZ: mostra-o só a quem confias.	The code gives full access to the CPZ: only show it to people you trust.	El código da acceso total al CPZ: muéstralo solo a quien confíes.	Le code donne un accès total au CPZ : ne le montre qu'à des personnes de confiance.	Der Code gibt vollen Zugriff auf den CPZ – zeig ihn nur Leuten, denen du vertraust.	Il codice dà accesso completo al CPZ: mostralo solo a chi ti fidi.	此代码可完全控制 CPZ，请只给信任的人看。	このコードで CPZ を完全に操作できます。信頼できる人にだけ見せてください。
+Endereço copiado	Address copied	Dirección copiada	Adresse copiée	Adresse kopiert	Indirizzo copiato	地址已复制	アドレスをコピーしました
+Copiar endereço	Copy address	Copiar dirección	Copier l'adresse	Adresse kopieren	Copia indirizzo	复制地址	アドレスをコピー
+Energia	Power	Energía	Alimentation	Energie	Alimentazione	电源	電源
+Reiniciar o launcher?	Restart the launcher?	¿Reiniciar el launcher?	Redémarrer le launcher ?	Launcher neu starten?	Riavviare il launcher?	重启启动器？	ランチャーを再起動しますか？
+O APPLaunch volta ao menu inicial.	APPLaunch goes back to the home menu.	APPLaunch vuelve al menú inicial.	APPLaunch revient au menu d'accueil.	APPLaunch kehrt zum Startmenü zurück.	APPLaunch torna al menu iniziale.	APPLaunch 将返回主菜单。	APPLaunch はホームメニューに戻ります。
+Reiniciar	Restart	Reiniciar	Redémarrer	Neu starten	Riavvia	重启	再起動
+Reiniciar o launcher	Restart the launcher	Reiniciar el launcher	Redémarrer le launcher	Launcher neu starten	Riavvia il launcher	重启启动器	ランチャーを再起動
+Rápido. Útil se o menu ficar preso.	Quick. Useful if the menu gets stuck.	Rápido. Útil si el menú se queda bloqueado.	Rapide. Utile si le menu reste bloqué.	Schnell. Hilfreich, wenn das Menü hängt.	Veloce. Utile se il menu si blocca.	快速，菜单卡住时有用。	すばやく再起動。メニューが固まったときに。
+Reiniciar o CPZ?	Restart the CPZ?	¿Reiniciar el CPZ?	Redémarrer le CPZ ?	CPZ neu starten?	Riavviare il CPZ?	重启 CPZ？	CPZ を再起動しますか？
+A ligação cai durante cerca de um minuto.	The connection drops for about a minute.	La conexión se cortará durante un minuto aproximadamente.	La connexion sera coupée environ une minute.	Die Verbindung ist etwa eine Minute weg.	La connessione cade per circa un minuto.	连接将中断约一分钟。	約1分間接続が切れます。
+Reiniciar o CPZ	Restart the CPZ	Reiniciar el CPZ	Redémarrer le CPZ	CPZ neu starten	Riavvia il CPZ	重启 CPZ	CPZ を再起動
+Volta sozinho em cerca de um minuto.	Comes back on its own in about a minute.	Vuelve solo en un minuto aproximadamente.	Revient tout seul en une minute environ.	Ist nach etwa einer Minute wieder da.	Torna da solo in circa un minuto.	约一分钟后自动恢复。	約1分で自動的に戻ります。
+Desligar o CPZ?	Shut down the CPZ?	¿Apagar el CPZ?	Éteindre le CPZ ?	CPZ ausschalten?	Spegnere il CPZ?	关闭 CPZ？	CPZ の電源を切りますか？
+Para voltar a ligar tens de usar o botão do CPZ.	You'll need the CPZ's button to turn it back on.	Para volver a encenderlo tendrás que usar el botón del CPZ.	Pour le rallumer, il faudra utiliser le bouton du CPZ.	Zum Einschalten musst du die Taste am CPZ drücken.	Per riaccenderlo dovrai usare il pulsante del CPZ.	需要按 CPZ 的电源键才能重新开机。	再び電源を入れるには CPZ のボタンを使います。
+Desligar	Shut down	Apagar	Éteindre	Ausschalten	Spegni	关机	電源を切る
+Só volta com o botão físico.	Only comes back with the physical button.	Solo vuelve con el botón físico.	Ne revient qu'avec le bouton physique.	Startet nur über die Taste neu.	Si riaccende solo con il pulsante fisico.	只能用实体按键重新开机。	物理ボタンでのみ復帰します。
+A atualizar o catálogo…	Refreshing the catalogue…	Actualizando el catálogo…	Actualisation du catalogue…	Katalog wird aktualisiert…	Aggiornamento del catalogo…	正在刷新目录…	カタログを更新中…
+Catálogo atualizado: {n} apps	Catalogue updated: {n} apps	Catálogo actualizado: {n} apps	Catalogue actualisé : {n} apps	Katalog aktualisiert: {n} Apps	Catalogo aggiornato: {n} app	目录已更新：{n} 个应用	カタログを更新しました：{n} 個のアプリ
+Atualizar catálogo agora	Refresh catalogue now	Actualizar catálogo ahora	Actualiser le catalogue	Katalog jetzt aktualisieren	Aggiorna ora il catalogo	立即刷新目录	今すぐカタログを更新
+Idioma	Language	Idioma	Langue	Sprache	Lingua	语言	言語
+Automático ({lang})	Automatic ({lang})	Automático ({lang})	Automatique ({lang})	Automatisch ({lang})	Automatico ({lang})	自动（{lang}）	自動（{lang}）
+Em automático, a app segue o idioma do teu telemóvel ou computador.	On automatic, the app follows your phone or computer language.	En automático, la app sigue el idioma de tu móvil u ordenador.	En automatique, l'app suit la langue de ton téléphone ou ordinateur.	Automatisch folgt die App der Sprache deines Handys oder Computers.	In automatico, l'app segue la lingua del telefono o del computer.	自动模式下，应用会跟随手机或电脑的语言。	自動では、スマホやパソコンの言語に合わせます。
+Aparência	Appearance	Apariencia	Apparence	Darstellung	Aspetto	外观	外観
+Automático	Automatic	Automático	Automatique	Automatisch	Automatico	自动	自動
+Claro	Light	Claro	Clair	Hell	Chiaro	浅色	ライト
+Escuro	Dark	Oscuro	Sombre	Dunkel	Scuro	深色	ダーク
+Sobre	About	Acerca de	À propos	Über	Informazioni	关于	情報
+Esquecer este CPZ?	Forget this CPZ?	¿Olvidar este CPZ?	Oublier ce CPZ ?	Diesen CPZ vergessen?	Dimenticare questo CPZ?	忘记这台 CPZ？	この CPZ を削除しますか？
+Vais precisar do endereço com o código para voltar a ligar.	You'll need the address with the code to reconnect.	Necesitarás la dirección con el código para volver a conectar.	Il te faudra l'adresse avec le code pour te reconnecter.	Zum erneuten Verbinden brauchst du die Adresse mit Code.	Ti servirà l'indirizzo con il codice per ricollegarti.	重新连接需要带代码的地址。	再接続にはコード付きのアドレスが必要です。
+Esquecer	Forget	Olvidar	Oublier	Vergessen	Dimentica	忘记	削除
+Esquecer este CPZ	Forget this CPZ	Olvidar este CPZ	Oublier ce CPZ	Diesen CPZ vergessen	Dimentica questo CPZ	忘记这台 CPZ	この CPZ を削除
+Ecrã do CPZ	CPZ screen	Pantalla del CPZ	Écran du CPZ	CPZ-Bildschirm	Schermo del CPZ	CPZ 屏幕	CPZ の画面
+a ligar…	connecting…	conectando…	connexion…	verbinde…	connessione…	连接中…	接続中…
+erro	error	error	erreur	Fehler	errore	错误	エラー
+Ecrã: {msg}	Screen: {msg}	Pantalla: {msg}	Écran : {msg}	Bildschirm: {msg}	Schermo: {msg}	屏幕：{msg}	画面：{msg}
+em direto	live	en directo	en direct	live	in diretta	直播中	ライブ
+sem ligação	offline	sin conexión	hors ligne	offline	offline	未连接	オフライン
+Teclado do PC ligado	PC keyboard on	Teclado del PC activado	Clavier du PC activé	PC-Tastatur aktiv	Tastiera del PC attiva	电脑键盘已启用	PC キーボード使用中
+Usar o teclado do PC	Use the PC keyboard	Usar el teclado del PC	Utiliser le clavier du PC	PC-Tastatur verwenden	Usa la tastiera del PC	使用电脑键盘	PC キーボードを使う
+Screenshot guardado (320×170, pronto para a loja)	Screenshot saved (320×170, store-ready)	Captura guardada (320×170, lista para la tienda)	Capture enregistrée (320×170, prête pour la boutique)	Screenshot gespeichert (320×170, Store-tauglich)	Screenshot salvato (320×170, pronto per lo store)	截图已保存（320×170，可直接用于商店）	スクリーンショットを保存しました（320×170、ストア用）
+Som ligado	Audio on	Audio activado	Son activé	Ton an	Audio attivo	声音已开启	音声オン
+Ligar som	Turn on audio	Activar audio	Activer le son	Ton einschalten	Attiva audio	开启声音	音声をオン
+Volume	Volume	Volumen	Volume	Lautstärke	Volume	音量	音量
+Silenciar a coluna do CPZ	Mute the CPZ speaker	Silenciar el altavoz del CPZ	Couper le haut-parleur du CPZ	CPZ-Lautsprecher stummschalten	Silenzia l'altoparlante del CPZ	静音 CPZ 扬声器	CPZ のスピーカーをミュート
+Coluna do CPZ silenciada	CPZ speaker muted	Altavoz del CPZ silenciado	Haut-parleur du CPZ coupé	CPZ-Lautsprecher stumm	Altoparlante del CPZ silenziato	CPZ 扬声器已静音	CPZ のスピーカーをミュートしました
+Coluna do CPZ ligada	CPZ speaker on	Altavoz del CPZ activado	Haut-parleur du CPZ activé	CPZ-Lautsprecher an	Altoparlante del CPZ attivo	CPZ 扬声器已开启	CPZ のスピーカーをオンにしました
+Alta	High	Alta	Haute	Hoch	Alta	高	高音質
+Leve	Light	Ligera	Légère	Leicht	Leggera	省流	軽量
+Som: {msg}	Audio: {msg}	Audio: {msg}	Son : {msg}	Ton: {msg}	Audio: {msg}	声音：{msg}	音声：{msg}
+Mostrar o teclado do CPZ	Show the CPZ keyboard	Mostrar el teclado del CPZ	Afficher le clavier du CPZ	CPZ-Tastatur anzeigen	Mostra la tastiera del CPZ	显示 CPZ 键盘	CPZ のキーボードを表示
+Ecrã remoto	Remote screen	Pantalla remota	Écran à distance	Fernbildschirm	Schermo remoto	远程屏幕	リモート画面
+O LCD do CPZ em direto. Usa o teclado do PC ou o teclado do CPZ aqui em baixo.	The CPZ's LCD, live. Use the PC keyboard or the CPZ keyboard below.	La pantalla del CPZ en directo. Usa el teclado del PC o el del CPZ aquí abajo.	L'écran du CPZ en direct. Utilise le clavier du PC ou celui du CPZ ci-dessous.	Das CPZ-Display live. Nutze die PC-Tastatur oder die CPZ-Tastatur unten.	Lo schermo del CPZ in diretta. Usa la tastiera del PC o quella del CPZ qui sotto.	实时显示 CPZ 屏幕。可使用电脑键盘或下方的 CPZ 键盘。	CPZ の画面をライブ表示。PC のキーボードか下の CPZ キーボードで操作できます。
+Screenshot	Screenshot	Captura	Capture	Screenshot	Screenshot	截图	スクリーンショット
+Ajustar	Fit	Ajustar	Ajuster	Anpassen	Adatta	适应	フィット
+Anterior	Previous	Anterior	Précédent	Zurück	Precedente	上一张	前へ
+Seguinte	Next	Siguiente	Suivant	Weiter	Successivo	下一张	次へ
+Ver em grande	View large	Ver en grande	Agrandir	Groß anzeigen	Ingrandisci	查看大图	拡大表示
+Pacote	Package	Paquete	Paquet	Paket	Pacchetto	软件包	パッケージ
+Versão	Version	Versión	Version	Version	Versione	版本	バージョン
+Tamanho	Size	Tamaño	Taille	Größe	Dimensione	大小	サイズ
+Licença	License	Licencia	Licence	Lizenz	Licenza	许可证	ライセンス
+Publicada	Published	Publicada	Publiée	Veröffentlicht	Pubblicata	发布于	公開日
+Atualizada	Updated	Actualizada	Mise à jour	Aktualisiert	Aggiornata	更新于	更新日
+Código	Code	Código	Code	Code	Codice	代码	コード
+Copiar código	Copy code	Copiar código	Copier le code	Code kopieren	Copia codice	复制代码	コードをコピー
+Código copiado	Code copied	Código copiado	Code copié	Code kopiert	Codice copiato	代码已复制	コードをコピーしました
+Não pede permissões especiais	Doesn't ask for special permissions	No pide permisos especiales	Ne demande pas de permissions spéciales	Benötigt keine besonderen Berechtigungen	Non richiede permessi speciali	不需要特殊权限	特別な権限は不要です
+Mais de {name}	More from {name}	Más de {name}	Plus de {name}	Mehr von {name}	Altro di {name}	{name} 的更多应用	{name} のその他のアプリ
+Mais em {cat}	More in {cat}	Más en {cat}	Plus dans {cat}	Mehr in {cat}	Altro in {cat}	更多{cat}应用	{cat} のその他のアプリ
+A traduzir…	Translating…	Traduciendo…	Traduction…	Übersetze…	Traduzione…	翻译中…	翻訳中…
+Traduzido	Translated	Traducido	Traduit	Übersetzt	Tradotto	已翻译	翻訳済み
+Traduzir	Translate	Traducir	Traduire	Übersetzen	Traduci	翻译	翻訳
+App não encontrada	App not found	App no encontrada	App introuvable	App nicht gefunden	App non trovata	未找到应用	アプリが見つかりません
+Não há nenhuma app “{pkg}” na loja.	There's no app “{pkg}” in the store.	No hay ninguna app «{pkg}» en la tienda.	Il n'y a pas d'app « {pkg} » dans la boutique.	Im Store gibt es keine App „{pkg}“.	Nessuna app “{pkg}” nello store.	商店中没有应用“{pkg}”。	ストアに「{pkg}」というアプリはありません。
+A app sai do CPZ e do menu do launcher.	The app is removed from the CPZ and the launcher menu.	La app se quitará del CPZ y del menú del launcher.	L'app sera retirée du CPZ et du menu du launcher.	Die App wird vom CPZ und aus dem Launcher-Menü entfernt.	L'app verrà rimossa dal CPZ e dal menu del launcher.	应用将从 CPZ 和启动器菜单中移除。	アプリは CPZ とランチャーメニューから削除されます。
+Remover	Remove	Quitar	Supprimer	Entfernen	Rimuovi	移除	削除
+Atualizada {ago}	Updated {ago}	Actualizada {ago}	Mise à jour {ago}	Aktualisiert {ago}	Aggiornata {ago}	{ago}更新	{ago}に更新
+Sobre esta app	About this app	Acerca de esta app	À propos de cette app	Über diese App	Informazioni sull'app	关于此应用	このアプリについて
+Permissões	Permissions	Permisos	Permissions	Berechtigungen	Permessi	权限	権限
+Informação	Information	Información	Informations	Informationen	Informazioni	信息	情報
+Voltar	Back	Volver	Retour	Zurück	Indietro	返回	戻る
+código de acesso	access code	código de acceso	code d'accès	Zugangscode	codice di accesso	访问代码	アクセスコード
+Código de acesso	Access code	Código de acceso	Code d'accès	Zugangscode	Codice di accesso	访问代码	アクセスコード
+Ligar ao teu CPZ	Connect to your CPZ	Conéctate a tu CPZ	Connecte-toi à ton CPZ	Mit deinem CPZ verbinden	Collegati al tuo CPZ	连接到你的 CPZ	CPZ に接続
+A forma mais rápida: no CPZ, abre 	Quickest way: on the CPZ, open 	La forma más rápida: en el CPZ, abre 	Le plus rapide : sur le CPZ, ouvre 	Am schnellsten: Öffne auf dem CPZ 	Il modo più rapido: sul CPZ, apri 	最快的方法：在 CPZ 菜单中打开 	いちばん簡単な方法：CPZ のメニューで
+ no menu e lê o QR com a câmara do telemóvel.	 from the menu and scan the QR with your phone camera.	 en el menú y escanea el QR con la cámara del móvil.	 dans le menu et scanne le QR avec l'appareil photo du téléphone.	 im Menü und scanne den QR-Code mit der Handykamera.	 dal menu e inquadra il QR con la fotocamera del telefono.	，然后用手机相机扫描二维码。	 を開き、スマホのカメラで QR を読み取ります。
+Ou, por SSH, corre este comando e cola aqui o endereço (ou só o código):	Or, over SSH, run this command and paste the address (or just the code) here:	O, por SSH, ejecuta este comando y pega aquí la dirección (o solo el código):	Ou, en SSH, lance cette commande et colle ici l'adresse (ou juste le code) :	Oder per SSH diesen Befehl ausführen und die Adresse (oder nur den Code) hier einfügen:	Oppure, via SSH, esegui questo comando e incolla qui l'indirizzo (o solo il codice):	或通过 SSH 运行此命令，并在此粘贴地址（或仅代码）：	または SSH でこのコマンドを実行し、アドレス（またはコードのみ）を貼り付けます：
+O código fica guardado neste browser. Só quem o tem pode controlar o CPZ.	The code is saved in this browser. Only people who have it can control the CPZ.	El código se guarda en este navegador. Solo quien lo tenga puede controlar el CPZ.	Le code est enregistré dans ce navigateur. Seuls ceux qui l'ont peuvent contrôler le CPZ.	Der Code wird in diesem Browser gespeichert. Nur wer ihn hat, kann den CPZ steuern.	Il codice resta salvato in questo browser. Solo chi lo ha può controllare il CPZ.	代码会保存在此浏览器中，只有拥有代码的人才能控制 CPZ。	コードはこのブラウザーに保存されます。コードを持つ人だけが CPZ を操作できます。
+{n} apps no CPZ	{n} apps on the CPZ	{n} apps en el CPZ	{n} apps sur le CPZ	{n} Apps auf dem CPZ	{n} app sul CPZ	CPZ 上有 {n} 个应用	CPZ のアプリ {n} 個
+{n} com atualização	{n} with updates	{n} con actualización	{n} avec mise à jour	{n} mit Update	{n} da aggiornare	{n} 个可更新	アップデートあり {n} 個
+Recarregar	Reload	Recargar	Recharger	Neu laden	Ricarica	重新加载	再読み込み
+Atualizar todas ({n})	Update all ({n})	Actualizar todas ({n})	Tout mettre à jour ({n})	Alle aktualisieren ({n})	Aggiorna tutte ({n})	全部更新（{n}）	すべてアップデート（{n}）
+Ainda sem apps da loja	No store apps yet	Aún no hay apps de la tienda	Pas encore d'apps de la boutique	Noch keine Store-Apps	Ancora nessuna app dallo store	还没有安装商店应用	ストアのアプリはまだありません
+Instala a primeira a partir da Loja.	Install your first one from the Store.	Instala la primera desde la Tienda.	Installe la première depuis la Boutique.	Installiere die erste aus dem Store.	Installa la prima dallo Store.	从商店安装第一个应用吧。	ストアから最初のアプリをインストールしましょう。
+Abrir a loja	Open the store	Abrir la tienda	Ouvrir la boutique	Store öffnen	Apri lo store	打开商店	ストアを開く
+Fora da loja oficial	Not in the official store	Fuera de la tienda oficial	Hors de la boutique officielle	Nicht im offiziellen Store	Fuori dallo store ufficiale	非官方商店应用	公式ストア外
+a recolher…	collecting…	recopilando…	collecte…	sammle…	raccolta…	收集中…	収集中…
+A ler o estado do CPZ…	Reading the CPZ status…	Leyendo el estado del CPZ…	Lecture de l'état du CPZ…	Lese CPZ-Status…	Lettura dello stato del CPZ…	正在读取 CPZ 状态…	CPZ の状態を読み込み中…
+Ligado há {t}	Up for {t}	Encendido hace {t}	Allumé depuis {t}	Läuft seit {t}	Acceso da {t}	已运行 {t}	稼働時間 {t}
+Bateria	Battery	Batería	Batterie	Akku	Batteria	电池	バッテリー
+a carregar	charging	cargando	en charge	lädt	in carica	充电中	充電中
+cheia	full	llena	pleine	voll	carica	已充满	満充電
+Não detetada	Not detected	No detectada	Non détectée	Nicht erkannt	Non rilevata	未检测到	検出されません
+Processador	Processor	Procesador	Processeur	Prozessor	Processore	处理器	プロセッサー
+carga {n}	load {n}	carga {n}	charge {n}	Last {n}	carico {n}	负载 {n}	負荷 {n}
+Temperatura	Temperature	Temperatura	Température	Temperatur	Temperatura	温度	温度
+Memória	Memory	Memoria	Mémoire	Speicher	Memoria	内存	メモリ
+{u} de {total}	{u} of {total}	{u} de {total}	{u} sur {total}	{u} von {total}	{u} di {total}	{u} / {total}	{u} / {total}
+Armazenamento	Storage	Almacenamiento	Stockage	Speicherplatz	Archiviazione	存储	ストレージ
+{u} livres	{u} free	{u} libres	{u} libres	{u} frei	{u} liberi	{u} 可用	{u} 空き
+{a} usados de {b}	{a} used of {b}	{a} usados de {b}	{a} utilisés sur {b}	{a} von {b} belegt	{a} usati su {b}	已用 {a} / {b}	{b} 中 {a} 使用
+Sem rede	No network	Sin red	Pas de réseau	Kein Netzwerk	Nessuna rete	无网络	ネットワークなし
+Gerir redes	Manage networks	Gestionar redes	Gérer les réseaux	Netzwerke verwalten	Gestisci reti	管理网络	ネットワークを管理
+Atualizações	Updates	Actualizaciones	Mises à jour	Updates	Aggiornamenti	更新	アップデート
+Tudo em dia · {n} apps instaladas	All up to date · {n} apps installed	Todo al día · {n} apps instaladas	Tout est à jour · {n} apps installées	Alles aktuell · {n} Apps installiert	Tutto aggiornato · {n} app installate	全部为最新 · 已安装 {n} 个应用	すべて最新 · インストール済み {n} 個
+Ações rápidas	Quick actions	Acciones rápidas	Actions rapides	Schnellaktionen	Azioni rapide	快捷操作	クイック操作
+O APPLaunch volta ao menu inicial. Apps abertas fecham.	APPLaunch goes back to the home menu. Open apps will close.	APPLaunch vuelve al menú inicial. Las apps abiertas se cerrarán.	APPLaunch revient au menu d'accueil. Les apps ouvertes se ferment.	APPLaunch kehrt zum Startmenü zurück. Offene Apps werden geschlossen.	APPLaunch torna al menu iniziale. Le app aperte verranno chiuse.	APPLaunch 将返回主菜单，已打开的应用会关闭。	APPLaunch はホームメニューに戻り、開いているアプリは閉じます。
+Launcher reiniciado	Launcher restarted	Launcher reiniciado	Launcher redémarré	Launcher neu gestartet	Launcher riavviato	启动器已重启	ランチャーを再起動しました
+Reiniciar launcher	Restart launcher	Reiniciar launcher	Redémarrer le launcher	Launcher neu starten	Riavvia launcher	重启启动器	ランチャーを再起動
+Estado do teu CardputerZero em tempo real	Your CardputerZero's status in real time	El estado de tu CardputerZero en tiempo real	L'état de ton CardputerZero en temps réel	Status deines CardputerZero in Echtzeit	Lo stato del tuo CardputerZero in tempo reale	实时查看你的 CardputerZero 状态	CardputerZero の状態をリアルタイム表示
+Sistema inteiro	Whole system	Todo el sistema	Tout le système	Gesamtes System	Intero sistema	整个系统	システム全体
+APPLaunch (launcher)	APPLaunch (launcher)	APPLaunch (launcher)	APPLaunch (launcher)	APPLaunch (Launcher)	APPLaunch (launcher)	APPLaunch（启动器）	APPLaunch（ランチャー）
+BlackLight (esta app)	BlackLight (this app)	BlackLight (esta app)	BlackLight (cette app)	BlackLight (diese App)	BlackLight (questa app)	BlackLight（本应用）	BlackLight（このアプリ）
+Rede	Network	Red	Réseau	Netzwerk	Rete	网络	ネットワーク
+Filtrar…	Filter…	Filtrar…	Filtrer…	Filtern…	Filtra…	筛选…	フィルター…
+Continuar	Resume	Continuar	Reprendre	Fortsetzen	Riprendi	继续	再開
+Pausar	Pause	Pausar	Pause	Pausieren	Pausa	暂停	一時停止
+Mensagens do sistema em direto (journalctl)	Live system messages (journalctl)	Mensajes del sistema en directo (journalctl)	Messages système en direct (journalctl)	Systemmeldungen live (journalctl)	Messaggi di sistema in diretta (journalctl)	实时系统消息（journalctl）	システムメッセージ（journalctl）
+Limpar	Clear	Limpiar	Effacer	Leeren	Pulisci	清空	クリア
+Jogos	Games	Juegos	Jeux	Spiele	Giochi	游戏	ゲーム
+Rádio e comunicações	Radio & comms	Radio y comunicaciones	Radio et communications	Funk & Kommunikation	Radio e comunicazioni	无线电与通信	無線・通信
+Ferramentas do sistema	System tools	Herramientas del sistema	Outils système	Systemwerkzeuge	Strumenti di sistema	系统工具	システムツール
+Hardware e IoT	Hardware & IoT	Hardware e IoT	Matériel et IoT	Hardware & IoT	Hardware e IoT	硬件与物联网	ハードウェア・IoT
+Multimédia	Media	Multimedia	Multimédia	Medien	Multimedia	多媒体	メディア
+Criatividade e escritório	Creative & office	Creatividad y oficina	Création et bureautique	Kreativ & Büro	Creatività e ufficio	创意与办公	クリエイティブ・オフィス
+Segurança	Security	Seguridad	Sécurité	Sicherheit	Sicurezza	安全	セキュリティ
+Inteligência artificial	AI	Inteligencia artificial	Intelligence artificielle	Künstliche Intelligenz	Intelligenza artificiale	人工智能	AI
+Desenvolvimento	Development	Desarrollo	Développement	Entwicklung	Sviluppo	开发	開発
+Emuladores	Emulators	Emuladores	Émulateurs	Emulatoren	Emulatori	模拟器	エミュレーター
+Educação	Education	Educación	Éducation	Bildung	Istruzione	教育	教育
+Estilo de vida	Lifestyle	Estilo de vida	Style de vie	Lifestyle	Stile di vita	生活	ライフスタイル
+Outros	Other	Otros	Autres	Sonstiges	Altro	其他	その他
+Internet	Internet	Internet	Internet	Internet	Internet	网络	インターネット
+Câmara	Camera	Cámara	Caméra	Kamera	Fotocamera	相机	カメラ
+Microfone	Microphone	Micrófono	Microphone	Mikrofon	Microfono	麦克风	マイク
+Sensores de movimento	Motion sensors	Sensores de movimiento	Capteurs de mouvement	Bewegungssensoren	Sensori di movimento	运动传感器	モーションセンサー
+Hardware extra (caps)	Extra hardware (caps)	Hardware extra (caps)	Matériel supplémentaire (caps)	Zusatzhardware (Caps)	Hardware extra (caps)	额外硬件（扩展帽）	追加ハードウェア（Cap）
+Corre em segundo plano	Runs in the background	Se ejecuta en segundo plano	S'exécute en arrière-plan	Läuft im Hintergrund	In esecuzione in background	后台运行	バックグラウンドで動作
+Ecrã externo	External display	Pantalla externa	Écran externe	Externer Bildschirm	Schermo esterno	外接显示器	外部ディスプレイ
+Atualizadas	Updated	Actualizadas	Mises à jour	Aktualisiert	Aggiornate	最近更新	更新順
+A–Z	A–Z	A–Z	A–Z	A–Z	A–Z	A–Z	A–Z
+Qualidade do som	Audio quality	Calidad del audio	Qualité du son	Tonqualität	Qualità audio	音质	音質
+Som: alta qualidade (48 kHz stereo)	Audio: high quality (48 kHz stereo)	Audio: alta calidad (48 kHz estéreo)	Son : haute qualité (48 kHz stéréo)	Ton: hohe Qualität (48 kHz Stereo)	Audio: alta qualità (48 kHz stereo)	声音：高音质（48 kHz 立体声）	音声：高音質（48 kHz ステレオ）
+Som: leve (24 kHz mono, poupa Wi-Fi)	Audio: light (24 kHz mono, saves Wi-Fi)	Audio: ligero (24 kHz mono, ahorra Wi-Fi)	Son : léger (24 kHz mono, économise le Wi-Fi)	Ton: leicht (24 kHz Mono, spart WLAN)	Audio: leggero (24 kHz mono, risparmia Wi-Fi)	声音：省流（24 kHz 单声道，节省 Wi-Fi）	音声：軽量（24 kHz モノラル、Wi-Fi 節約）
+Silenciar a coluna do CPZ (continuas a ouvir aqui)	Mute the CPZ speaker (you keep hearing it here)	Silenciar el altavoz del CPZ (sigues oyéndolo aquí)	Couper le haut-parleur du CPZ (tu continues d'entendre ici)	CPZ-Lautsprecher stumm (hier hörst du weiter)	Silenzia l'altoparlante del CPZ (continui a sentire qui)	静音 CPZ 扬声器（这里仍可听到）	CPZ のスピーカーをミュート（ここでは引き続き聞こえます）
+Extensão	Extension	Extensión	Extension	Erweiterung	Estensione	扩展	拡張機能
+Chat	Chat	Chat	Chat	Chat	Chat	聊天	チャット
+Salas e mensagens privadas do URC	URC rooms and private messages	Salas y mensajes privados de URC	Salons et messages privés URC	URC-Räume und Privatnachrichten	Stanze e messaggi privati di URC	URC 聊天室和私信	URC のルームとプライベートメッセージ
+Esta aba usa o URC, o chat da comunidade. Para a ativar, instala o URC no teu CPZ.	This tab uses URC, the community chat. Install URC on your CPZ to turn it on.	Esta pestaña usa URC, el chat de la comunidad. Para activarla, instala URC en tu CPZ.	Cet onglet utilise URC, le chat de la communauté. Installe URC sur ton CPZ pour l'activer.	Dieser Tab nutzt URC, den Community-Chat. Installiere URC auf deinem CPZ, um ihn zu aktivieren.	Questa scheda usa URC, la chat della community. Installa URC sul tuo CPZ per attivarla.	此标签页使用社区聊天 URC。在你的 CPZ 上安装 URC 即可启用。	このタブはコミュニティチャット URC を使います。CPZ に URC をインストールすると使えます。
+A mesma conta e o mesmo nick no CPZ e aqui	Same account and nick on the CPZ and here	La misma cuenta y el mismo nick en el CPZ y aquí	Même compte et même pseudo sur le CPZ et ici	Gleiches Konto und gleicher Nick auf dem CPZ und hier	Stesso account e stesso nick sul CPZ e qui	CPZ 和这里使用同一账号和昵称	CPZ とここで同じアカウント・ニックネーム
+O URC também fica no menu do CPZ como app independente	URC also shows up in the CPZ menu as a standalone app	URC también aparece en el menú del CPZ como app independiente	URC apparaît aussi dans le menu du CPZ comme app indépendante	URC erscheint auch als eigenständige App im CPZ-Menü	URC compare anche nel menu del CPZ come app indipendente	URC 也会作为独立应用出现在 CPZ 菜单中	URC は CPZ のメニューにも単独アプリとして追加されます
+Grátis e de código aberto	Free and open source	Gratis y de código abierto	Gratuit et open source	Kostenlos und Open Source	Gratuito e open source	免费且开源	無料・オープンソース
+Ver na loja	View in store	Ver en la tienda	Voir dans la boutique	Im Store ansehen	Vedi nello store	在商店中查看	ストアで見る
+O URC não está disponível na loja neste momento.	URC isn't available in the store right now.	URC no está disponible en la tienda en este momento.	URC n'est pas disponible dans la boutique pour le moment.	URC ist im Store derzeit nicht verfügbar.	URC non è disponibile nello store al momento.	URC 目前在商店中不可用。	URC は現在ストアで利用できません。
+URC instalado. Também está no menu do CPZ como app independente.	URC installed. It's also in the CPZ menu as a standalone app.	URC instalado. También está en el menú del CPZ como app independiente.	URC installé. Il est aussi dans le menu du CPZ comme app indépendante.	URC installiert. Es ist auch als eigenständige App im CPZ-Menü.	URC installato. È anche nel menu del CPZ come app indipendente.	URC 已安装，也已作为独立应用加入 CPZ 菜单。	URC をインストールしました。CPZ のメニューにも単独アプリとして追加されています。
+o teu nick	your nick	tu nick	ton pseudo	dein Nick	il tuo nick	你的昵称	ニックネーム
+Nick	Nick	Nick	Pseudo	Nick	Nick	昵称	ニックネーム
+Nick inválido: 1 a 8 letras, números, _ ou -	Invalid nick: 1 to 8 letters, numbers, _ or -	Nick no válido: de 1 a 8 letras, números, _ o -	Pseudo invalide : 1 à 8 lettres, chiffres, _ ou -	Ungültiger Nick: 1 bis 8 Buchstaben, Zahlen, _ oder -	Nick non valido: da 1 a 8 lettere, numeri, _ o -	昵称无效：1–8 个字母、数字、_ 或 -	無効なニックネーム：英数字・_・- で1〜8文字
+Esse nick já está em uso. Escolhe outro.	That nick is taken. Pick another.	Ese nick ya está en uso. Elige otro.	Ce pseudo est déjà pris. Choisis-en un autre.	Dieser Nick ist vergeben. Wähle einen anderen.	Questo nick è già in uso. Scegline un altro.	该昵称已被使用，请换一个。	そのニックネームは使用中です。別のものを選んでください。
+Este dispositivo está bloqueado no servidor.	This device is banned on the server.	Este dispositivo está bloqueado en el servidor.	Cet appareil est bloqué sur le serveur.	Dieses Gerät ist auf dem Server gesperrt.	Questo dispositivo è bloccato sul server.	此设备已被服务器封禁。	このデバイスはサーバーでブロックされています。
+Entrar	Join	Entrar	Rejoindre	Beitreten	Entra	进入	参加
+Escolhe um nick	Pick a nick	Elige un nick	Choisis un pseudo	Wähle einen Nick	Scegli un nick	选择昵称	ニックネームを選ぶ
+É o nome que os outros veem no URC. Fica igual no CPZ e aqui.	It's the name others see on URC. It's the same on the CPZ and here.	Es el nombre que ven los demás en URC. Es el mismo en el CPZ y aquí.	C'est le nom que les autres voient sur URC. Il est le même sur le CPZ et ici.	Das ist der Name, den andere in URC sehen. Er ist auf dem CPZ und hier gleich.	È il nome che gli altri vedono su URC. È lo stesso sul CPZ e qui.	这是其他人在 URC 中看到的名字，CPZ 和这里相同。	URC で他の人に表示される名前です。CPZ とここで共通です。
+Mensagens novas	New messages	Mensajes nuevos	Nouveaux messages	Neue Nachrichten	Nuovi messaggi	新消息	新着メッセージ
+Salas	Rooms	Salas	Salons	Räume	Stanze	聊天室	ルーム
+Online	Online	En línea	En ligne	Online	Online	在线	オンライン
+Mudar de nick	Change nick	Cambiar de nick	Changer de pseudo	Nick ändern	Cambia nick	更改昵称	ニックネームを変更
+{n} online	{n} online	{n} en línea	{n} en ligne	{n} online	{n} online	{n} 人在线	{n} 人オンライン
+{n} privadas	{n} private	{n} privados	{n} privés	{n} privat	{n} private	{n} 条私信	プライベート {n} 件
+Mensagem para #{room}	Message #{room}	Mensaje para #{room}	Message pour #{room}	Nachricht an #{room}	Messaggio in #{room}	发送到 #{room}	#{room} へのメッセージ
+Ainda sem mensagens nesta sala. Diz olá!	No messages in this room yet. Say hi!	Aún no hay mensajes en esta sala. ¡Saluda!	Pas encore de messages ici. Dis bonjour !	Noch keine Nachrichten in diesem Raum. Sag Hallo!	Ancora nessun messaggio in questa stanza. Saluta!	这个聊天室还没有消息，打个招呼吧！	このルームにはまだメッセージがありません。あいさつしてみましょう！
+Mensagem privada	Private message	Mensaje privado	Message privé	Privatnachricht	Messaggio privato	私信	プライベートメッセージ
+privada	private	privado	privé	privat	privato	私信	プライベート
+Não foi possível enviar: {msg}	Couldn't send: {msg}	No se pudo enviar: {msg}	Envoi impossible : {msg}	Senden fehlgeschlagen: {msg}	Invio non riuscito: {msg}	发送失败：{msg}	送信できませんでした：{msg}
+Enter envia · Shift+Enter muda de linha · /msg nick texto para mensagens privadas	Enter sends · Shift+Enter new line · /msg nick text for private messages	Enter envía · Shift+Enter salto de línea · /msg nick texto para mensajes privados	Entrée envoie · Maj+Entrée nouvelle ligne · /msg pseudo texte pour les messages privés	Enter sendet · Umschalt+Enter neue Zeile · /msg nick text für Privatnachrichten	Invio invia · Maiusc+Invio a capo · /msg nick testo per i messaggi privati	Enter 发送 · Shift+Enter 换行 · /msg 昵称 内容 发送私信	Enter で送信 · Shift+Enter で改行 · /msg ニックネーム 本文 でプライベートメッセージ
+Apps no CPZ e atualizações	Apps on the CPZ and updates	Apps en el CPZ y actualizaciones	Apps sur le CPZ et mises à jour	Apps auf dem CPZ und Updates	App sul CPZ e aggiornamenti	CPZ 上的应用和更新	CPZ のアプリとアップデート
+Populares	Popular	Populares	Populaires	Beliebt	Popolari	热门	人気
+Em alta	Trending	Tendencia	Tendances	Im Trend	Di tendenza	趋势	トレンド
+Mais instaladas	Most installed	Más instaladas	Les plus installées	Meistinstalliert	Più installate	安装最多	インストール数上位
+{n} downloads	{n} downloads	{n} descargas	{n} téléchargements	{n} Downloads	{n} download	{n} 次下载	{n} ダウンロード
+Downloads	Downloads	Descargas	Téléchargements	Downloads	Download	下载量	ダウンロード数
++{n} esta semana	+{n} this week	+{n} esta semana	+{n} cette semaine	+{n} diese Woche	+{n} questa settimana	本周 +{n}	今週 +{n}
+Código-fonte	Source code	Código fuente	Code source	Quellcode	Codice sorgente	源代码	ソースコード
+Autor	Author	Autor	Auteur	Autor	Autore	作者	作者
+Apoiar o projeto	Support the project	Apoyar el proyecto	Soutenir le projet	Projekt unterstützen	Sostieni il progetto	支持本项目	プロジェクトを応援
+O BlackLight é grátis e de código aberto. Foi desenhado e testado pelo rwr0n1n em hardware real, com a ajuda de ferramentas de IA.	BlackLight is free and open source. It was designed and tested by rwr0n1n on real hardware, with the help of AI tools.	BlackLight es gratis y de código abierto. Lo diseñó y probó rwr0n1n en hardware real, con ayuda de herramientas de IA.	BlackLight est gratuit et open source. Il a été conçu et testé par rwr0n1n sur du vrai matériel, avec l'aide d'outils d'IA.	BlackLight ist kostenlos und Open Source. Entworfen und getestet von rwr0n1n auf echter Hardware, mit Hilfe von KI-Tools.	BlackLight è gratuito e open source. È stato progettato e testato da rwr0n1n su hardware reale, con l'aiuto di strumenti di IA.	BlackLight 免费且开源，由 rwr0n1n 在真实硬件上设计和测试，并借助了 AI 工具。	BlackLight は無料のオープンソースです。rwr0n1n が実機で設計・テストし、AI ツールの助けを借りて作りました。
+Se te dá jeito, um café ajuda a pagar o hardware, o servidor do chat e as ferramentas de IA, e a manter novas apps a sair.	If it's useful to you, a coffee helps pay for hardware, the chat server and AI tools, and keeps new apps coming.	Si te resulta útil, un café ayuda a pagar el hardware, el servidor del chat y las herramientas de IA, y a que sigan saliendo apps nuevas.	S'il t'est utile, un café aide à payer le matériel, le serveur du chat et les outils d'IA, et à sortir de nouvelles apps.	Wenn es dir nützt, hilft ein Kaffee bei Hardware, Chat-Server und KI-Tools – und hält neue Apps am Laufen.	Se ti è utile, un caffè aiuta a pagare l'hardware, il server della chat e gli strumenti di IA, e a far uscire nuove app.	如果它对你有用，一杯咖啡可以帮忙支付硬件、聊天服务器和 AI 工具的费用，让新应用持续推出。	役に立ったら、コーヒー1杯がハードウェア・チャットサーバー・AI ツールの費用になり、新しいアプリの開発につながります。
+Pagar-me um café	Buy me a coffee	Invítame a un café	Offre-moi un café	Spendier mir einen Kaffee	Offrimi un caffè	请我喝杯咖啡	コーヒーをおごる
+Dar uma estrela no GitHub	Star on GitHub	Dar una estrella en GitHub	Mettre une étoile sur GitHub	Auf GitHub einen Stern geben	Metti una stella su GitHub	在 GitHub 上点星	GitHub でスター
+Pagar-me um café no Ko-fi	Buy me a coffee on Ko-fi	Invítame a un café en Ko-fi	Offre-moi un café sur Ko-fi	Spendier mir einen Kaffee auf Ko-fi	Offrimi un caffè su Ko-fi	在 Ko-fi 上请我喝咖啡	Ko-fi でコーヒーをおごる
+Palavra-passe	Password	Contraseña	Mot de passe	Passwort	Password	密码	パスワード
+Para instalar apps, mudar de Wi-Fi ou desligar, o CPZ pede a palavra-passe do utilizador {user}.	To install apps, change Wi-Fi or power off, the CPZ asks for the password of user {user}.	Para instalar apps, cambiar de Wi-Fi o apagar, el CPZ pide la contraseña del usuario {user}.	Pour installer des apps, changer de Wi-Fi ou éteindre, le CPZ demande le mot de passe de l'utilisateur {user}.	Zum Installieren von Apps, Wechseln des WLANs oder Ausschalten fragt der CPZ nach dem Passwort von {user}.	Per installare app, cambiare Wi-Fi o spegnere, il CPZ chiede la password dell'utente {user}.	安装应用、切换 Wi-Fi 或关机时，CPZ 需要用户 {user} 的密码。	アプリのインストール、Wi-Fi の切り替え、電源オフには、ユーザー {user} のパスワードが必要です。
+Palavra-passe errada. Tenta outra vez.	Wrong password. Try again.	Contraseña incorrecta. Inténtalo de nuevo.	Mot de passe incorrect. Réessaie.	Falsches Passwort. Versuch es noch einmal.	Password errata. Riprova.	密码错误，请重试。	パスワードが違います。もう一度入力してください。
+Fica só na memória do CPZ durante 10 minutos e nunca é gravada.	It stays only in the CPZ's memory for 10 minutes and is never saved.	Solo se guarda en la memoria del CPZ durante 10 minutos y nunca se graba.	Il reste seulement dans la mémoire du CPZ pendant 10 minutes et n'est jamais enregistré.	Es bleibt nur 10 Minuten im Speicher des CPZ und wird nie gespeichert.	Resta solo nella memoria del CPZ per 10 minuti e non viene mai salvata.	仅在 CPZ 内存中保留 10 分钟，从不保存。	CPZ のメモリに10分間だけ保持され、保存されることはありません。
+Palavra-passe do CPZ	CPZ password	Contraseña del CPZ	Mot de passe du CPZ	CPZ-Passwort	Password del CPZ	CPZ 密码	CPZ のパスワード
+Cancelado	Cancelled	Cancelado	Annulé	Abgebrochen	Annullato	已取消	キャンセルしました

@@ -1,0 +1,28 @@
+#!/bin/sh
+# BlackLight - configuração depois de instalar ou atualizar
+set -e
+
+if [ "$1" = "configure" ]; then
+    # Porta: mantém a escolhida antes; senão a primeira livre
+    mkdir -p /etc/blacklight
+    if [ ! -s /etc/blacklight/port ]; then
+        systemctl stop blacklight.service >/dev/null 2>&1 || true
+        for p in 8780 8781 8790 8800 8880; do
+            if ! ss -ltnH "sport = :$p" 2>/dev/null | grep -q .; then echo "$p" > /etc/blacklight/port; break; fi
+        done
+    fi
+
+    # O utilizador do CPZ (uid 1000) precisa destes grupos para o ecrã,
+    # o teclado remoto e os logs
+    U="$(getent passwd 1000 | cut -d: -f1)"
+    if [ -n "$U" ]; then
+        for g in input video systemd-journal; do
+            getent group "$g" >/dev/null && usermod -aG "$g" "$U" || true
+        done
+    fi
+
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    systemctl enable blacklight.service >/dev/null 2>&1 || true
+    systemctl restart blacklight.service >/dev/null 2>&1 || true
+fi
+exit 0

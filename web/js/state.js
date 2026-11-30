@@ -1,0 +1,188 @@
+import { toApp } from './catalog.js';
+import { toast, h, ic, dialog } from './util.js';
+import { t } from './i18n.js';
+
+// Estado global da app + pequeno barramento de eventos
+export const S = {
+  api: null,
+  apps: [],                 // apps da loja (normalizadas)
+  byPkg: new Map(),
+  storeState: 'idle',       // idle | loading | ready | error
+  installed: new Map(),     // pkg -> {version, update, latest, name, size}
+  progress: new Map(),      // pkg -> {stage, pct, msg}
+  sys: null,
+  cpuHist: [],
+  layout: 'desktop',
+};
+
+const bus = new EventTarget();
+export const on = (name, fn) => {
+  const f = (e) => fn(e.detail);
+  bus.addEventListener(name, f);
+  return () => bus.removeEventListener(name, f);
+};
+export const emit = (name, detail) => bus.dispatchEvent(new CustomEvent(name, { detail }));
+
+// ── cache local (IndexedDB) para o catálogo ──
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('cpz-companion', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function kvGet(k) {
+  try {
+    const db = await idb();
+    return await new Promise((res) => {
+      const q = db.transaction('kv').objectStore('kv').get(k);
+      q.onsuccess = () => res(q.result);
+      q.onerror = () => res(undefined);
+    });
+  } catch { return undefined; }
+}
+async function kvSet(k, v) {
+  try {
+    const db = await idb();
+    db.transaction('kv', 'readwrite').objectStore('kv').put(v, k);
+  } catch { /* sem cache */ }
+}
+
+function setApps(list) {
+  S.apps = list.map(toApp).filter((a) => a.pkg);
+  S.byPkg = new Map(S.apps.map((a) => [a.pkg, a]));
+  applyStats();
+  S.storeState = 'ready';
+  emit('store');
+}
+
+export async function loadStore(force = false) {
+  if (S.storeState === 'loading') return;
+  const cached = await kvGet('registry');
+  if (cached && !S.apps.length) setApps(cached.apps);
+  S.storeState = S.apps.length ? 'ready' : 'loading';
+  emit('store');
+  try {
+    if (force) await S.api.call('store.refresh', {}, 60000).catch(() => {});
+    const headers = cached?.etag && !force ? { 'If-None-Match': cached.etag } : {};
+    const r = await fetch(S.api.url('/api/registry'), { headers, cache: 'no-store' });
+    if (r.status === 304) { S.storeState = 'ready'; emit('store'); return; }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    setApps(data.apps || []);
+    kvSet('registry', { etag: r.headers.get('ETag'), apps: data.apps || [] });
+  } catch (e) {
+    if (!S.apps.length) { S.storeState = 'error'; emit('store'); }
+    console.warn('loja', e);
+  }
+}
+
+// Downloads por app (GitHub Releases), calculados no CPZ
+S.stats = null;
+function applyStats() {
+  const m = S.stats?.apps || {};
+  for (const a of S.apps) {
+    const v = m[a.pkg];
+    a.dl = v ? v[0] : null;
+    a.week = v ? v[1] : null;
+  }
+}
+export async function loadStats() {
+  try {
+    if (!S.stats) {
+      const cached = await kvGet('stats');
+      if (cached) { S.stats = cached; applyStats(); emit('store'); }
+    }
+    const st = await S.api.call('store.stats');
+    S.stats = st;
+    kvSet('stats', st);
+    applyStats();
+    emit('store');
+  } catch (e) { console.warn('estatísticas', e); }
+}
+export const hasStats = () => S.apps.some((a) => a.dl != null);
+export const hasTrend = () => S.apps.some((a) => a.week != null);
+
+export async function loadInstalled() {
+  try {
+    const list = await S.api.call('apps.list');
+    S.installed = new Map(list.map((x) => [x.package, x]));
+    emit('installed');
+  } catch (e) { console.warn('instaladas', e); }
+}
+
+export function updatesCount() {
+  let n = 0;
+  for (const v of S.installed.values()) if (v.update) n++;
+  return n;
+}
+
+export function bindApi(api) {
+  S.api = api;
+  api.on('apps.progress', (p) => {
+    const app = S.byPkg.get(p.package);
+    const name = app?.title || p.package;
+    if (p.stage === 'done' || p.stage === 'removed') {
+      S.progress.delete(p.package);
+      loadInstalled();
+      toast(p.stage === 'done' ? `${name} instalada` : `${name} removida`, 'ok');
+    } else if (p.stage === 'error') {
+      S.progress.delete(p.package);
+      toast(`${name}: ${p.msg}`, 'error', 6000);
+    } else {
+      S.progress.set(p.package, p);
+    }
+    emit('progress', p);
+  });
+  api.on('sys.info', (info) => {
+    S.sys = info;
+    if (info.cpu != null) {
+      S.cpuHist.push(info.cpu);
+      if (S.cpuHist.length > 60) S.cpuHist.shift();
+    }
+    emit('sys');
+  });
+}
+
+// Operações que precisam de root (instalar/remover apps, Wi-Fi, energia).
+// O CPZ usa o sudo normal do sistema: se pedir palavra-passe, perguntamos
+// aqui. Fica só na memória do CPZ durante 10 minutos, nunca no disco.
+export class Cancelled extends Error {}
+async function askPassword(bad) {
+  const input = h('input', { class: 'input', type: 'password', autocomplete: 'current-password', 'aria-label': t('Palavra-passe') });
+  const user = S.sys?.user || 'namelesszero';
+  const body = h('div', { class: 'stack' },
+    h('p', { class: 'muted' }, t('Para instalar apps, mudar de Wi-Fi ou desligar, o CPZ pede a palavra-passe do utilizador {user}.', { user })),
+    h('label', { class: 'field' }, h('span', null, t('Palavra-passe')), input),
+    bad ? h('p', { class: 'form-err' }, t('Palavra-passe errada. Tenta outra vez.')) : null,
+    h('p', { class: 'muted small' }, ic('lock', 13), ' ', t('Fica só na memória do CPZ durante 10 minutos e nunca é gravada.')));
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') body.closest('.dialog').querySelector('.btn.primary').click(); });
+  const ok = await dialog({ title: t('Palavra-passe do CPZ'), body, actions: [{ label: t('Cancelar'), value: false }, { label: t('Confirmar'), kind: 'primary', value: true }] });
+  return ok ? input.value : null;
+}
+export async function privCall(m, p = {}, timeout) {
+  try { return await S.api.call(m, p, timeout); }
+  catch (e) {
+    if (e.message !== 'need_password' && e.message !== 'bad_password') throw e;
+    let bad = e.message === 'bad_password';
+    for (;;) {
+      const pw = await askPassword(bad);
+      if (pw == null) throw new Cancelled(t('Cancelado'));
+      try { return await S.api.call(m, { ...p, sudo_pw: pw }, timeout); }
+      catch (e2) { if (e2.message !== 'bad_password') throw e2; bad = true; }
+    }
+  }
+}
+
+export async function installApp(pkg) {
+  S.progress.set(pkg, { package: pkg, stage: 'queued', pct: 0, msg: 'A preparar…' });
+  emit('progress', { package: pkg });
+  try { await privCall('apps.install', { package: pkg }); }
+  catch (e) { S.progress.delete(pkg); emit('progress', { package: pkg }); if (!(e instanceof Cancelled)) toast(e.message, 'error'); }
+}
+
+export async function removeApp(pkg) {
+  try { await privCall('apps.remove', { package: pkg }, 300000); }
+  catch (e) { if (!(e instanceof Cancelled)) toast(e.message, 'error'); }
+}

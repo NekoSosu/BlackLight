@@ -1,0 +1,17 @@
+[Unit]
+Description=BlackLight - store and remote control for the CardputerZero
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Corre como o utilizador do CPZ (uid 1000, o mesmo da sessão do launcher), nunca como root
+User=1000
+SupplementaryGroups=input video systemd-journal
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /usr/share/APPLaunch/apps/blacklight/cpzd/cpzd.py
+Restart=on-failure
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-PT" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BlackLight</title>
+  <meta name="description" content="BlackLight — loja e controlo remoto para o M5Stack CardputerZero">
+  <meta name="theme-color" content="#0e0c16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f4fb" media="(prefers-color-scheme: light)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script>
+    // Aplica o tema antes de desenhar, para não haver "flash"
+    (function () {
+      var t = localStorage.getItem('cpz.theme') || 'auto';
+      if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+      document.documentElement.dataset.layout = matchMedia('(min-width: 900px)').matches ? 'desktop' : 'mobile';
+    })();
+  </script>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/desktop.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>O BlackLight precisa de JavaScript.</noscript>
+</body>
+</html>

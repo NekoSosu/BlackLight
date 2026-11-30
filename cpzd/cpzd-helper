@@ -1,0 +1,52 @@
+#!/bin/bash
+# cpzd-helper — as únicas operações que o cpzd pode fazer como root.
+# Corre através do sudo normal do sistema (com a palavra-passe do utilizador
+# quando o sistema a pede). O pacote não acrescenta regras ao sudoers.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+PKG_RE='^[a-z0-9][a-z0-9+.-]{0,80}$'
+
+case "${1:-}" in
+    install)
+        f="$(realpath -e "${2:-}")"
+        [[ "$f" == /var/tmp/cpzd/*.deb ]] || { echo "ficheiro fora de /var/tmp/cpzd" >&2; exit 2; }
+        # Corre o apt numa unidade própria: se o pacote reiniciar o BlackLight
+        # (atualização dele próprio), a instalação não é interrompida.
+        systemd-run --quiet --wait --pipe --collect --unit="blacklight-apt-$$" \
+            --setenv=DEBIAN_FRONTEND=noninteractive \
+            apt-get install -y --no-install-recommends "$f"
+        ;;
+    remove)
+        p="${2:-}"
+        [[ "$p" =~ $PKG_RE ]] || { echo "nome de pacote inválido" >&2; exit 2; }
+        section="$(dpkg-query -W -f='${Section}' "$p" 2>/dev/null || true)"
+        if [[ "$section" != "APPLaunch" ]] && ! dpkg -L "$p" 2>/dev/null | grep -q '^/usr/share/APPLaunch/'; then
+            echo "só posso remover apps do APPLaunch" >&2; exit 3
+        fi
+        systemd-run --quiet --wait --pipe --collect --unit="blacklight-apt-$$" \
+            --setenv=DEBIAN_FRONTEND=noninteractive apt-get remove -y "$p"
+        ;;
+    check)
+        exit 0
+        ;;
+    reboot)
+        systemctl reboot
+        ;;
+    poweroff)
+        systemctl poweroff
+        ;;
+    wifi-connect)
+        ssid="${2:-}"
+        pass="${3:-}"
+        [[ -n "$ssid" ]] || { echo "falta o nome da rede" >&2; exit 2; }
+        if [[ -n "$pass" ]]; then
+            nmcli dev wifi connect "$ssid" password "$pass"
+        else
+            nmcli dev wifi connect "$ssid"
+        fi
+        ;;
+    *)
+        echo "uso: cpzd-helper {check|install|remove|reboot|poweroff|wifi-connect}" >&2
+        exit 64
+        ;;
+esac

@@ -1,0 +1,44 @@
+{
+  "package_name": "blacklight",
+  "version": "0.5.0",
+  "app_name": "BlackLight",
+  "bin_name": "blacklight",
+  "description": "Phone and PC companion for the CardputerZero",
+
+  "store": {
+    "summary": "Control your CPZ from any browser: store, remote screen, files, chat",
+    "description": "BlackLight turns your phone or PC into a companion for the CardputerZero: it runs in any browser, with nothing to install on the phone or PC. Open BlackLight on the CPZ and scan the QR code.\n\n- Store: browse the official catalogue with screenshots, categories, search, trending and most installed apps, and install or update with one tap\n- Remote screen: see the CPZ screen live, with sharp upscaling, sound from the CPZ speaker and a full replica of the CPZ keyboard (or type on your PC keyboard)\n- Chat: URC rooms and private messages in a Discord-style view (installs URC if you don't have it)\n- Files: upload and download files to and from the CPZ\n- Live logs, Wi-Fi, battery, CPU, memory and power controls\n- 9 languages, follows your phone or PC language, light and dark themes\n\nEverything stays on your local network: the CPZ runs a small Python server (standard library only) as your user, never as root. Installing apps, changing Wi-Fi and power actions ask for your CPZ password through the normal sudo; it is kept in memory for 10 minutes and never saved.\n\nDesigned and tested by rwr0n1n on real hardware, built with the help of AI coding tools. Free and open source (MIT).",
+    "categories": ["System Tools", "Radio & Comms"],
+    "screenshots": [
+      "screenshots/01-store.png",
+      "screenshots/02-screen.png",
+      "screenshots/03-chat.png",
+      "screenshots/04-dashboard.png",
+      "screenshots/05-pair.png"
+    ],
+    "icon": "packaging/icon.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/rwr0N1N/blacklight",
+    "author": { "github": "rwr0N1N", "display_name": "rwr0n1n" },
+    "share_code": "BLKL",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": true,
+      "additional_hardware": false,
+      "background_service": true,
+      "external_display": false
+    },
+    "locales": {
+      "pt-PT": { "title": "BlackLight", "summary": "Controla o CPZ a partir de qualquer browser: loja, ecrã remoto, ficheiros, chat" },
+      "pt-BR": { "title": "BlackLight", "summary": "Controle o CPZ de qualquer navegador: loja, tela remota, arquivos, chat" },
+      "es": { "title": "BlackLight", "summary": "Controla tu CPZ desde el navegador: tienda, pantalla remota, archivos, chat" },
+      "fr": { "title": "BlackLight", "summary": "Contrôle ton CPZ depuis un navigateur : boutique, écran distant, fichiers, chat" },
+      "de": { "title": "BlackLight", "summary": "Steuere deinen CPZ im Browser: Store, Fernbildschirm, Dateien, Chat" },
+      "it": { "title": "BlackLight", "summary": "Controlla il CPZ da qualsiasi browser: store, schermo remoto, file, chat" },
+      "zh-CN": { "title": "BlackLight", "summary": "用任意浏览器控制 CPZ：应用商店、远程屏幕、文件、聊天" },
+      "ja": { "title": "BlackLight", "summary": "どのブラウザからでも CPZ を操作：ストア、リモート画面、ファイル、チャット" }
+    }
+  }
+}
