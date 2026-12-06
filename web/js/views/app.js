@@ -1,6 +1,6 @@
 import { t, LANG } from '../i18n.js';
 import { h, ic, clear, fmtNum, fmtBytes, fmtDate, fmtAgo, toast, copyText, confirmDialog } from '../util.js';
-import { S, on, removeApp } from '../state.js';
+import { S, on, removeApp, hwCaps } from '../state.js';
 import { PERMISSIONS, catOf } from '../catalog.js';
 import { appIcon, actionButton, bezel, catChip, appCard, emptyState } from '../components.js';
 import { pixelView, qualitySeg } from '../upscale.js';
@@ -85,7 +85,14 @@ function infoRows(app) {
 function permsBlock(app) {
   const on_ = PERMISSIONS.filter((p) => app.perms[p.id]);
   if (!on_.length) return h('p', { class: 'perm-none' }, ic('shield', 16), t('Não pede permissões especiais'));
-  return h('ul', { class: 'perms' }, on_.map((p) => h('li', null, ic(p.icon, 16), p.pt)));
+  const items = on_.map((p) => h('li', { 'data-perm': p.id }, ic(p.icon, 16), p.pt));
+  if (app.perms.camera) {                  // marca a câmara se este CPZ não tem
+    hwCaps().then((caps) => {
+      const li = items.find((x) => x.dataset.perm === 'camera');
+      if (caps && !caps.camera && li) { li.classList.add('perm-warn'); li.append(h('small', null, ` · ${t('este CPZ não tem câmara')}`)); }
+    });
+  }
+  return h('ul', { class: 'perms' }, items);
 }
 
 function related(app, mobile) {

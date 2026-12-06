@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0
+
+### New
+- **Install a .deb from your phone or PC** (Installed tab > Install .deb): the file is uploaded, checked with `dpkg-deb` (valid package, arm64 or all), and BlackLight shows its name, version, size and author before you confirm. It then installs through the same sudo step as store apps. Files are removed after install, or after one hour if you cancel. Packages that aren't menu apps show up in the Installed tab as "System package".
+- **Screen recording** (Screen tab > Record): records the live screen in the browser as video (3x, sharp pixels, up to 10 minutes), with the CPZ sound if you turned it on.
+- **Camera warning**: installing a store app that needs a camera on a CPZ with none now asks first ("Install anyway"), and the app page marks the camera as unavailable.
+- **Choose where to save**: screenshots and recordings can go to this device, to the CPZ (`BlackLight` folder, visible in Files) or both. BlackLight asks each time unless you tick "Remember my choice" ("Change destination" appears after saving).
+
+## 0.5.4
+
+### Security
+- Too many wrong pairing tokens from one address (10 in a minute) now block that address for 2 minutes. Each failed try is recorded in the black box.
+- Requests that come from another website (browser `Origin` that doesn't match the CPZ address) are refused, on the API and on the WebSocket.
+
 ## 0.5.3
 
 ### New

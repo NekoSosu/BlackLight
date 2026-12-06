@@ -1,18 +1,50 @@
-# BlackLight for CardputerZero
+<p align="center">
+  <img src="cpzd/blacklight-256.png" width="96" alt="BlackLight icon">
+</p>
 
-**BlackLight** turns your phone or PC into a companion for the M5Stack **CardputerZero**.
-It runs in any browser, with nothing to install on the phone or PC.
+<h1 align="center">BlackLight for CardputerZero</h1>
+
+<p align="center">
+  <b>Your phone or PC as a companion for the M5Stack CardputerZero.</b><br>
+  Store · live screen and keyboard · terminal · chat · files. All in the browser, nothing to install.
+</p>
+
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8f6bff">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.6.0-c9ff5c?labelColor=0d0b14">
+  <img alt="Platform" src="https://img.shields.io/badge/CardputerZero-arm64-8f6bff">
+  <a href="https://ko-fi.com/rwr0n1n"><img alt="Ko-fi" src="https://img.shields.io/badge/Ko--fi-support-ff5c8a?logo=ko-fi&logoColor=white"></a>
+</p>
+
 Open BlackLight on the CPZ, scan the QR code, done.
 
-![Store](screenshots/01-store.png) ![Remote screen](screenshots/02-screen.png)
-![Chat](screenshots/03-chat.png) ![Dashboard](screenshots/04-dashboard.png)
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/readme/01-store.png" alt="The CPZ app store, in your pocket"></td>
+    <td width="50%"><img src="screenshots/readme/02-screen.png" alt="Remote screen and keyboard"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/readme/06-terminal.png" alt="A real terminal in your browser"></td>
+    <td width="50%"><img src="screenshots/readme/07-install-deb.png" alt="Install a .deb from your phone"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/readme/08-record.png" alt="Record the CPZ screen"></td>
+    <td width="50%"><img src="screenshots/readme/03-chat.png" alt="Chat with the community"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/readme/04-dashboard.png" alt="Your CPZ at a glance"></td>
+    <td width="50%"><img src="screenshots/readme/05-pair.png" alt="Pair by scanning the QR code"></td>
+  </tr>
+</table>
 
 ## Features
 - **Store**: the official CardputerZero catalogue with screenshots, categories, search,
-  *Trending* and *Most installed* (real download counts from GitHub), one-tap install and updates
+  *Trending* and *Most installed* (real download counts from GitHub), one-tap install and updates; you can also **install a .deb file** from your phone or PC, and
+  BlackLight warns you before installing an app that needs a camera your CPZ doesn't have
 - **Remote screen**: the CPZ screen live in the browser with sharp upscaling, sound from the
   CPZ speaker, and a full replica of the CPZ keyboard (Fn / Sym / Shift, double tap to lock).
-  On a PC you can just type on your own keyboard
+  On a PC you can just type on your own keyboard. **Screenshots and video recording** can be saved
+  on your phone or PC, on the CPZ, or both
   **Paste text** sends text or code from your phone to the CPZ, typed key by key at a speed you choose
 - **Terminal**: a real shell on the CPZ, like SSH, with copyable output, a key row for Esc / Tab /
   Ctrl / arrows, and sessions that survive your phone going to sleep. **Off until you turn it on**
@@ -37,6 +69,9 @@ Everything stays on your local network and access needs the pairing code shown i
 - The **terminal** gives full access to the CPZ as that same user, to anyone who has the pairing
   code. For that reason it is disabled by default; turn it on in *More > Terminal* (and off again
   there, which also closes the open sessions).
+- Too many wrong pairing tokens from one address (10 in a minute) block that address for 2 minutes,
+  and requests that come from another website are refused.
+- Apps from the store are checked against the SHA-256 published in the catalogue before installing.
 - The remote keyboard writes key events straight into the CPZ keyboard device, so it
   works in every app, with or without a text box.
 
@@ -54,11 +89,21 @@ or run `blacklight-url` in a terminal to get the address and a QR code.
 
 Depends on `python3 (>= 3.11)` and `python3-pil` (only for the QR screen on the LCD).
 
+## Limitations
+- The connection is plain HTTP on your local network, so don't expose BlackLight to the internet
+  or forward its port. To use it away from home, use a VPN.
+- Anyone who has the pairing code can use everything BlackLight offers, as the CPZ user. That includes
+  installing a `.deb`, which runs as root while installing: only install files you trust.
+- Video recording happens in your browser and needs the Screen tab to stay open; it is saved as WebM
+  (MP4 on Safari), which a CPZ itself may be too slow to play smoothly.
+- The remote screen can reach about 25 fps on home Wi-Fi in a worst-case test (the whole screen changing every frame, which doesn't compress). The CPZ itself can encode over 70 fps, so the limit is the network. Measured on one CPZ; your Wi-Fi may differ.
+- *Paste text* types key by key, so very long pastes take a while; pick *Slow* if characters get lost.
+
 ## Project layout
 - `cpzd/` — server on the CPZ (`cpzd.py`, `httpd.py`), root helper (`cpzd-helper`), LCD pairing screen
 - `web/` — the web app (plain ES modules, no build step), served by `cpzd`; `web/vendor/` holds xterm.js (MIT) for the terminal
 - `packaging/` — `build-deb.sh`, systemd unit, maintainer scripts, store icon
-- `screenshots/` — store screenshots (320×170); `tools/make_store_shots.py` builds them
+- `screenshots/` — store screenshots (320×170) and `screenshots/readme/` (1280×680, used here); `tools/make_store_shots.py` builds both (add `--hires` for the large ones)
 - `app-builder.json` — store listing
 - `CHANGELOG.md` — what changed in each version
 

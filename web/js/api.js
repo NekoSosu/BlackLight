@@ -2,7 +2,7 @@
 export class Api extends EventTarget {
   constructor(base, token) {
     super();
-    this.base = base;           // ex.: http://192.168.1.228:8765
+    this.base = base;           // ex.: http://192.168.1.50:8765
     this.token = token;
     this.ws = null;
     this.seq = 0;

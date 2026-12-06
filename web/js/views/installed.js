@@ -1,12 +1,72 @@
 import { t } from '../i18n.js';
-import { h, ic, clear, fmtBytes, confirmDialog } from '../util.js';
-import { S, on, loadInstalled, installApp, removeApp } from '../state.js';
+import { h, ic, clear, fmtBytes, confirmDialog, dialog, toast } from '../util.js';
+import { S, on, emit, loadInstalled, installApp, removeApp, privCall, Cancelled } from '../state.js';
 import { appIcon, actionButton, emptyState, catChip } from '../components.js';
+
+// Envia um .deb para o CPZ, mostra o que lá está e, se o utilizador confirmar, instala-o
+function sendDeb(file, onPct) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', S.api.url('/api/apps/upload', { name: file.name }));
+    xhr.upload.onprogress = (e) => e.lengthComputable && onPct(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      let j = {};
+      try { j = JSON.parse(xhr.responseText); } catch { /* resposta sem JSON */ }
+      xhr.status === 200 ? resolve(j) : reject(new Error(j.error || `${xhr.status}`));
+    };
+    xhr.onerror = () => reject(new Error(t('o envio falhou')));
+    xhr.send(file);
+  });
+}
+
+async function installDeb(file, setBusy) {
+  let info;
+  try {
+    setBusy(0);
+    info = await sendDeb(file, setBusy);
+  } catch (e) {
+    toast(e.message, 'error', 6000);
+    return;
+  } finally {
+    setBusy(null);
+  }
+  const rows = [
+    [t('Pacote'), info.package],
+    [t('Versão'), info.version],
+    [t('Tamanho'), fmtBytes(info.size)],
+    info.maintainer ? [t('Autor'), info.maintainer] : null,
+  ].filter(Boolean);
+  const same = info.installed && info.installed === info.version;
+  const body = h('div', { class: 'stack' },
+    info.description ? h('p', null, info.description) : null,
+    h('dl', { class: 'deb-info' }, rows.flatMap(([k, v]) => [h('dt', { class: 'muted small' }, k), h('dd', { class: 'mono small' }, v)])),
+    info.installed ? h('p', { class: 'muted small' }, same ? t('Esta versão já está instalada. Vai ser reinstalada.') : t('Já tens a versão {v}. Vai ser substituída.', { v: info.installed })) : null,
+    !info.launcher ? h('p', { class: 'muted small' }, t('Não é uma app do menu do CPZ: é um pacote do sistema.')) : null,
+    h('p', { class: 'muted small deb-warn' }, ic('lock', 13), ' ', t('Um .deb corre com permissões de root ao instalar. Instala apenas ficheiros em que confias.')));
+  const label = same ? t('Reinstalar') : info.installed ? t('Atualizar') : t('Instalar');
+  const ok = await dialog({ title: t('Instalar {name}?', { name: info.package }), body, actions: [{ label: t('Cancelar'), value: false }, { label, kind: 'primary', value: true }] });
+  if (!ok) return;
+  const pkg = info.package;
+  S.progress.set(pkg, { package: pkg, stage: 'queued', pct: 0, msg: 'A preparar…' });
+  emit('progress', { package: pkg });
+  try { await privCall('apps.install_local', { id: info.id }); }
+  catch (e) {
+    S.progress.delete(pkg); emit('progress', { package: pkg });
+    if (!(e instanceof Cancelled)) import('../bugreport.js').then((m) => m.errorToast(e.message, `Local install failed: ${pkg}`));
+  }
+}
 
 export function render(root, { layout }) {
   const mobile = layout === 'mobile';
   const offs = [];
   const body = h('div', { class: 'page' });
+  const debInput = h('input', { type: 'file', hidden: true });
+  const debBtn = h('button', { class: 'btn', onclick: () => debInput.click() }, ic('upload', 16), t('Instalar .deb'));
+  const setBusy = (pct) => {
+    debBtn.disabled = pct != null;
+    debBtn.lastChild.textContent = pct == null ? t('Instalar .deb') : t('A enviar… {n}%', { n: pct });
+  };
+  debInput.addEventListener('change', () => { const f = debInput.files[0]; debInput.value = ''; if (f) installDeb(f, setBusy); });
 
   function paint() {
     clear(body);
@@ -16,6 +76,7 @@ export function render(root, { layout }) {
     const head = h('div', { class: 'page-head row' },
       h('div', null, h('h1', null, t('Instaladas')), h('p', { class: 'muted' }, t('{n} apps no CPZ', { n: list.length }) + (ups.length ? ` · ${t('{n} com atualização', { n: ups.length })}` : ''))),
       h('span', { class: 'spacer' }),
+      debBtn, debInput,
       h('button', { class: 'btn icon-btn', title: t('Recarregar'), onclick: loadInstalled }, ic('refresh', 18)),
       ups.length ? h('button', { class: 'btn primary', onclick: () => ups.forEach((u) => installApp(u.inst.package)) }, ic('refresh', 16), t('Atualizar todas ({n})', { n: ups.length })) : null);
     body.append(head);
@@ -27,7 +88,7 @@ export function render(root, { layout }) {
     const table = h('div', { class: mobile ? 'list' : 'table-list' });
     for (const { inst, app } of list) {
       const a = app || { pkg: inst.package, title: inst.name, icon: '', cats: [], author: '' };
-      const remove = h('button', {
+      const remove = inst.system ? null : h('button', {
         class: 'btn icon-btn', title: t('Remover'), onclick: async (e) => {
           e.stopPropagation();
           if (await confirmDialog(t('Remover {name}?', { name: a.title }), t('A app sai do CPZ e do menu do launcher.'), t('Remover'), true)) removeApp(inst.package);
@@ -38,7 +99,7 @@ export function render(root, { layout }) {
         appIcon(a, 44),
         h('div', { class: 'inst-text' },
           h('strong', null, a.title),
-          h('span', { class: 'muted small' }, app ? a.author : t('Fora da loja oficial'))),
+          h('span', { class: 'muted small' }, app ? a.author : inst.system ? t('Pacote do sistema') : t('Fora da loja oficial'))),
         mobile ? null : h('div', { class: 'inst-cat' }, a.cats?.[0] ? catChip(a.cats[0], { small: true }) : null),
         h('div', { class: 'inst-ver mono small' },
           h('span', null, inst.version),

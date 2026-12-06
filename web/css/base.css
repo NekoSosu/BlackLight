@@ -598,3 +598,22 @@ button.more-item { width: 100%; border: 0; background: none; font: inherit; colo
 .term-key:active { background: var(--accent-soft); }
 .term-key.on { background: var(--accent); border-color: transparent; color: var(--on-accent); }
 .term-sel { width: 100%; box-sizing: border-box; padding: 10px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font-size: 12.5px; line-height: 1.4; white-space: pre; overflow: auto; resize: vertical; }
+
+/* instalar .deb local */
+.deb-info { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.deb-info dd { margin: 0; word-break: break-word; }
+.deb-warn { display: flex; gap: 6px; align-items: flex-start; }
+
+/* gravação de ecrã e destino das capturas */
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; display: inline-block; margin-right: 6px; }
+.btn.recording { border-color: #e5484d; color: #e5484d; }
+.btn.recording .rec-dot { animation: recpulse 1s ease-in-out infinite; }
+@keyframes recpulse { 50% { opacity: .25; } }
+.save-opts { display: grid; gap: 8px; }
+.save-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border, rgba(128,128,128,.3)); border-radius: 10px; cursor: pointer; }
+.save-opt span { display: grid; gap: 2px; }
+.save-opt input { margin-top: 3px; }
+.save-remember { display: flex; gap: 8px; align-items: center; }
+
+.perms li.perm-warn { color: var(--warn, #d9822b); }
+.perms li.perm-warn small { font-size: .85em; }

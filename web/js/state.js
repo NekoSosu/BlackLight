@@ -151,7 +151,7 @@ export function bindApi(api) {
 export class Cancelled extends Error {}
 async function askPassword(bad) {
   const input = h('input', { class: 'input', type: 'password', autocomplete: 'current-password', 'aria-label': t('Palavra-passe') });
-  const user = S.sys?.user || 'namelesszero';
+  const user = S.sys?.user || 'cpz';
   const body = h('div', { class: 'stack' },
     h('p', { class: 'muted' }, t('Para instalar apps, mudar de Wi-Fi ou desligar, o CPZ pede a palavra-passe do utilizador {user}.', { user })),
     h('label', { class: 'field' }, h('span', null, t('Palavra-passe')), input),
@@ -175,7 +175,28 @@ export async function privCall(m, p = {}, timeout) {
   }
 }
 
+// O que o CPZ tem de hardware (câmara…). Pedido uma vez e guardado.
+let capsP = null;
+export function hwCaps() {
+  if (!capsP) capsP = S.api.call('hw.caps').catch(() => { capsP = null; return null; });
+  return capsP;
+}
+
+// Avisa se a app pede hardware que este CPZ não tem. Devolve false se o utilizador desistir.
+async function confirmHardware(pkg) {
+  const app = S.byPkg.get(pkg);
+  if (!app?.perms?.camera || S.installed.has(pkg)) return true;      // só em instalações novas
+  const caps = await hwCaps();
+  if (!caps || caps.camera) return true;
+  const body = h('div', { class: 'stack' },
+    h('p', null, t('Esta app usa a câmara e este CPZ não tem nenhuma (não encontrei uma câmara no sistema).')),
+    h('p', { class: 'muted small' }, t('Vai instalar na mesma, mas as funções que dependem da câmara não vão funcionar.')));
+  return !!(await dialog({ title: t('{name} precisa de câmara', { name: app.title }), body,
+    actions: [{ label: t('Cancelar'), value: false }, { label: t('Instalar mesmo assim'), kind: 'primary', value: true }] }));
+}
+
 export async function installApp(pkg) {
+  if (!(await confirmHardware(pkg))) return;
   S.progress.set(pkg, { package: pkg, stage: 'queued', pct: 0, msg: 'A preparar…' });
   emit('progress', { package: pkg });
   try { await privCall('apps.install', { package: pkg }); }

@@ -6,6 +6,7 @@ import { cpzKeyboard } from '../vkeyboard.js';
 import { Upscaler, qualitySeg } from '../upscale.js';
 import { on, emit } from '../state.js';
 import { player } from '../audio.js';
+import { saveOutput, stamp, videoMime } from '../capture.js';
 
 export function render(root, { layout }) {
   const mobile = layout === 'mobile';
@@ -191,12 +192,100 @@ export function render(root, { layout }) {
     const raw = document.createElement('canvas');
     raw.width = W; raw.height = H;
     raw.getContext('2d').putImageData(img, 0, 0);
-    raw.toBlob((b) => {
-      const a = h('a', { href: URL.createObjectURL(b), download: `cpz-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.png` });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast(t('Screenshot guardado (320×170, pronto para a loja)'), 'ok');
-    }, 'image/png');
+    raw.toBlob((b) => b && saveOutput(b, `cpz-${stamp()}.png`), 'image/png');
+  }
+
+  // ── gravação de vídeo (no browser, a partir do que já está a chegar) ──
+  const REC_MAX = 600;          // segundos
+  let rec = null;
+  const recLabel = h('span');
+  const recBtn = h('button', { class: 'btn', title: t('Gravar o ecrã'), onclick: () => (rec ? stopRec() : startRec()) },
+    h('i', { class: 'rec-dot' }), recLabel);
+  const paintRec = (secs, saving) => {
+    recBtn.classList.toggle('recording', !!rec);
+    recBtn.disabled = !!saving;
+    recLabel.textContent = saving ? t('A guardar…')
+      : rec ? `${t('Parar')} ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
+        : (mobile ? '' : t('Gravar'));
+  };
+  paintRec(0);
+
+  function startRec() {
+    const mime = videoMime();
+    if (!mime) { toast(t('Este browser não sabe gravar vídeo.'), 'error', 5000); return; }
+    // se uma gravação anterior ficou presa (ex.: página recarregada), fecha-a primeiro
+    if (window.__cpzRec) { try { window.__cpzRec(); } catch { /* já terminou */ } }
+    try {
+      const Z = 3;                                       // 3× com pixéis nítidos
+      const out = document.createElement('canvas');
+      out.width = W * Z; out.height = H * Z;
+      const g = out.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      const src = document.createElement('canvas');
+      src.width = W; src.height = H;
+      const sg = src.getContext('2d');
+      const draw = () => { sg.putImageData(img, 0, 0); g.drawImage(src, 0, 0, out.width, out.height); };
+      draw();
+      const rate = Math.min(fps, 30);
+      const stream = out.captureStream(rate);
+      let tap = null;
+      if (player.on && player.ctx && player.gain) {      // grava também o som, se estiver ligado
+        tap = player.ctx.createMediaStreamDestination();
+        player.gain.connect(tap);
+        tap.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+      }
+      const vtrack = stream.getVideoTracks()[0];
+      const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4_000_000 });
+      const chunks = [];
+      let finished = false;
+      mr.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+      const t0 = Date.now();
+      const timer = setInterval(() => {
+        draw();
+        try { vtrack?.requestFrame?.(); } catch { /* este browser envia sozinho */ }
+        const secs = Math.floor((Date.now() - t0) / 1000);
+        if (!finished && !(recBtn.disabled)) paintRec(secs);
+        if (secs >= REC_MAX) stopRec();
+      }, 1000 / rate);
+      // fecha tudo e guarda, uma única vez (mesmo que o browser não dispare o "stop")
+      const finish = async () => {
+        if (finished) return;
+        finished = true;
+        clearInterval(timer);
+        try { if (tap) player.gain?.disconnect(tap); } catch { /* o som já tinha sido desligado */ }
+        stream.getTracks().forEach((tr) => { try { tr.stop(); } catch { /* ok */ } });
+        rec = null; window.__cpzRec = null; paintRec(0);
+        const blob = new Blob(chunks, { type: mime.split(';')[0] });
+        if (!blob.size) {
+          const info = `${navigator.userAgent.replace(/^Mozilla\/5.0 /, '').slice(0, 90)} | ${mime} | ${stream.getTracks().map((x) => x.kind + ':' + x.readyState).join(',')} | ${Math.round((Date.now() - t0) / 1000)}s | chunks ${chunks.length}`;
+          console.warn('gravação vazia', info);
+          toast(`${t('A gravação ficou vazia.')} ${info}`, 'error', 20000);
+          return;
+        }
+        await saveOutput(blob, `cpz-${stamp()}.${mime.includes('mp4') ? 'mp4' : 'webm'}`);
+      };
+      mr.onstop = finish;
+      mr.onerror = (e) => { toast(t('Erro na gravação: {msg}', { msg: e.error?.message || e.type }), 'error', 6000); finish(); };
+      rec = { mr, finish };
+      window.__cpzRec = () => { try { mr.stop(); } catch { /* já parou */ } finish(); };
+      mr.start(1000);
+      paintRec(0);
+      if (!player.on) toast(t('A gravar sem som. Liga o som antes se o quiseres no vídeo.'), 'info', 4500);
+    } catch (e) {
+      rec = null; window.__cpzRec = null; paintRec(0);
+      toast(t('Não consegui gravar: {msg}', { msg: e.message }), 'error', 6000);
+    }
+  }
+
+  function stopRec() {
+    if (!rec) return;
+    const { mr, finish } = rec;
+    paintRec(0, true);                                   // feedback imediato
+    try {
+      if (mr.state !== 'inactive') { try { mr.requestData(); } catch { /* ok */ } mr.stop(); }
+    } catch { /* continua para o fecho forçado */ }
+    // se o browser não avisar que parou, fecha à força ao fim de 2,5 s
+    setTimeout(finish, 2500);
   }
 
   const quality = qualitySeg();
@@ -251,6 +340,7 @@ export function render(root, { layout }) {
       mobile ? null : kbBtn,
       pasteToggle,
       h('button', { class: 'btn', onclick: shot }, ic('camera', 17), mobile ? '' : t('Screenshot')),
+      recBtn,
       mobile ? null : seg([[0, t('Ajustar')], [2, '2×'], [3, '3×'], [4, '4×']], scale, (v) => { scale = v; fit(); }),
       quality,
       h('span', { class: 'tool-sep' }),
@@ -267,6 +357,7 @@ export function render(root, { layout }) {
 
   return () => {
     alive = false;
+    stopRec();
     releaseAll();
     offQ(); quality._dispose?.(); up.dispose(); offAErr();
     offBin(); offErr(); clearInterval(tick);

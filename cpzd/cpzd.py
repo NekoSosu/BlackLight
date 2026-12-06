@@ -31,6 +31,7 @@ import socket
 import struct
 import termios
 import time
+from urllib.parse import urlsplit
 import zlib
 from pathlib import Path
 
@@ -43,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from httpd import (FileResponse, Handled, Response, StaticFiles, WebSocket, json_response,  # noqa: E402
                    mark_body_read, serve, websocket_accept)
 
-VERSION = "0.5.3"
+VERSION = "0.6.0"
 KBD_DEV = "/dev/input/cardputer-zero-internal"
 REGISTRY_URL = "https://cardputerzero.github.io/generated/registry.json"
 HELPER = str(Path(__file__).resolve().parent / "cpzd-helper")
@@ -249,14 +250,14 @@ class System:
     def _dev_info(self):
         t = time.time()
         return {
-            "hostname": "CardputerZ", "user": "namelesszero", "os": "Debian GNU/Linux 13 (trixie)",
+            "hostname": "cardputerzero", "user": "cpz", "os": "Debian GNU/Linux 13 (trixie)",
             "kernel": "6.12.47+rpt-rpi-v8", "arch": "aarch64",
             "uptime": int(t % 100000), "cpu": round(8 + 6 * math.sin(t / 7) + random.random() * 4, 1),
             "load": 0.31, "temp": round(46 + 3 * math.sin(t / 20), 1),
             "mem": {"total": 427_000_000, "available": 251_000_000},
             "disk": {"total": 29_000_000_000, "free": 21_400_000_000},
             "battery": {"percent": 78, "status": "Discharging", "voltage": 3.94},
-            "ip": "192.168.1.228", "wifi": {"ssid": "MEO-Casa", "signal": 72}, "cpzd": VERSION,
+            "ip": "192.168.1.50", "wifi": {"ssid": "Home-WiFi", "signal": 72}, "cpzd": VERSION,
         }
 
 
@@ -331,6 +332,23 @@ class Registry:
                 log.warning("falha a obter o registry: %s", e)
                 return False
 
+
+
+# Dispositivos V4L2 que não são câmaras (codificadores/descodificadores e processamento de imagem do Raspberry Pi)
+NOT_A_CAMERA = re.compile(r"codec|decode|encode|isp|scaler|deinterlace|hevc|h264|m2m|stateless|rpivid|pispbe|hantro|cedrus", re.I)
+
+
+def hw_caps(dev: bool = False) -> dict:
+    """O que este CPZ tem de facto, para avisar antes de instalar apps que precisam de hardware que falta."""
+    if dev:
+        return {"camera": False, "video_nodes": 0}
+    cams, nodes = [], 0
+    for d in sorted(Path("/sys/class/video4linux").glob("video*")):
+        nodes += 1
+        name = read(d / "name", "").strip()
+        if not NOT_A_CAMERA.search(name):
+            cams.append(name or d.name)
+    return {"camera": bool(cams), "video_nodes": nodes, "cameras": cams[:4]}
 
 
 class Stats:
@@ -514,6 +532,117 @@ class Apps:
         self.job_lock = asyncio.Lock()
         self.bb = type("NoBB", (), {"note": staticmethod(lambda *a, **k: None)})()   # trocado pela caixa negra real no Server
         self.dev_installed: dict[str, str] = {}
+        self.dev_system: set[str] = set()
+        self.local: dict[str, dict] = {}     # id -> {path, package, version, ...} (.deb enviados pelo utilizador)
+        if not dev:
+            for old in DL_DIR.glob("local-*.deb"):      # restos de um arranque anterior
+                try: old.unlink()
+                except OSError: pass
+
+    local_file: Path | None = None
+
+    def _local_pkgs(self) -> set:
+        try:
+            return set(json.loads(self.local_file.read_text())) if self.local_file else set()
+        except Exception:
+            return set()
+
+    def _remember_local(self, pkg: str):
+        if not self.local_file:
+            return
+        try:
+            self.local_file.parent.mkdir(parents=True, exist_ok=True)
+            self.local_file.write_text(json.dumps(sorted(self._local_pkgs() | {pkg})))
+        except OSError:
+            pass
+
+    LOCAL_MAX = 300 * 1024 * 1024
+    LOCAL_KEEP = 3600
+
+    def _local_dir(self) -> Path:
+        d = Path(tempfile.gettempdir()) / "cpzd-local" if self.dev else DL_DIR
+        d.mkdir(parents=True, exist_ok=True)
+        if not self.dev:
+            os.chmod(d, 0o755)
+        return d
+
+    def local_cleanup(self):
+        now = time.time()
+        for k, v in list(self.local.items()):
+            if now - v["t"] > self.LOCAL_KEEP:
+                Path(v["path"]).unlink(missing_ok=True)
+                self.local.pop(k, None)
+
+    async def inspect_local(self, path: Path, size: int) -> dict:
+        """Lê os campos do .deb (sem o instalar) e valida-o."""
+        code, out, err = await run("dpkg-deb", "--field", str(path),
+                                   "Package", "Version", "Architecture", "Maintainer", "Description", "Section", "Depends", timeout=20)
+        if code != 0:
+            raise RpcError("isto não é um pacote .deb válido")
+        f = {}
+        key = None
+        for line in out.splitlines():
+            if line[:1] in (" ", "\t") and key:
+                f[key] += "\n" + line.strip()
+            elif ":" in line:
+                key, _, v = line.partition(":")
+                f[key.strip()] = v.strip()
+        pkg = f.get("Package", "")
+        if not PKG_RE.match(pkg):
+            raise RpcError("nome de pacote inválido")
+        arch = f.get("Architecture", "")
+        if arch not in ("arm64", "all"):
+            raise RpcError(f"este pacote é para {arch or '?'}, o CPZ precisa de arm64")
+        installed = ""
+        if self.dev:
+            installed = self.dev_installed.get(pkg, "")
+        else:
+            c, o, _ = await run("dpkg-query", "-W", "-f", "${Version}", pkg, timeout=10)
+            installed = o.strip() if c == 0 else ""
+        desc = f.get("Description", "").splitlines()[0] if f.get("Description") else ""
+        return {"package": pkg, "version": f.get("Version", ""), "arch": arch, "size": size,
+                "maintainer": f.get("Maintainer", "")[:120], "description": desc[:200],
+                "section": f.get("Section", ""), "installed": installed,
+                "store": pkg in self.reg.by_pkg,
+                "launcher": f.get("Section", "") == "APPLaunch"}
+
+    async def install_local(self, lid: str):
+        info = self.local.get(lid)
+        if not info or not Path(info["path"]).is_file():
+            raise RpcError("o ficheiro já não está no CPZ, envia-o outra vez")
+        pkg, dest = info["package"], Path(info["path"])
+        if self.job_lock.locked():
+            await self._progress(pkg, "queued", 0, "Em fila…")
+        async with self.job_lock:
+            try:
+                await self._progress(pkg, "install", 100, "A instalar…")
+                if self.dev:
+                    await asyncio.sleep(0.8)
+                    self.dev_installed[pkg] = info["version"]
+                    if not info["launcher"]:
+                        self.dev_system.add(pkg)
+                else:
+                    os.chmod(dest, 0o644)
+                    code, out, err = await run("install", str(dest), sudo=True, timeout=900)
+                    if code != 0:
+                        txt = (err or out).strip().splitlines()
+                        raise RpcError(txt[-1] if txt else f"dpkg falhou ({code})")
+                    self._remember_local(pkg)
+                    try:
+                        await restart_launcher()
+                    except Exception:
+                        pass
+                await self._progress(pkg, "done", 100, "Instalada")
+            except RpcError as e:
+                await self._progress(pkg, "error", 0, str(e))
+                raise
+            except Exception as e:
+                await self._progress(pkg, "error", 0, f"erro: {e}")
+                raise RpcError(str(e))
+            finally:
+                dest.unlink(missing_ok=True)
+                self.local.pop(lid, None)
+        return True
 
     async def installed(self):
         if self.dev:
@@ -523,16 +652,19 @@ class Apps:
                 first = next(iter(self.dev_installed), None)
                 if first:
                     self.dev_installed[first] = "0.0.1-old"
-            return [{"package": p, "version": v, "name": self.reg.by_pkg.get(p, {}).get("title", p), "size": 1200}
+            return [{"package": p, "version": v, "name": self.reg.by_pkg.get(p, {}).get("title", p), "size": 1200,
+                     "system": p in self.dev_system}
                     for p, v in self.dev_installed.items()]
         code, out, _ = await run("dpkg-query", "-W", "-f",
                                  "${Package}\t${Version}\t${Section}\t${Installed-Size}\t${db:Status-Abbrev}\n")
+        mine = self._local_pkgs()
         res = []
         for line in out.splitlines():
             p = line.split("\t")
-            if len(p) >= 5 and p[4].startswith("ii") and (p[2] == "APPLaunch" or p[0] in self.reg.by_pkg):
+            if len(p) >= 5 and p[4].startswith("ii") and (p[2] == "APPLaunch" or p[0] in self.reg.by_pkg or p[0] in mine):
                 res.append({"package": p[0], "version": p[1], "name": self._desktop_name(p[0]),
-                            "size": int(p[3]) if p[3].isdigit() else 0})
+                            "size": int(p[3]) if p[3].isdigit() else 0,
+                            "system": p[2] != "APPLaunch" and p[0] not in self.reg.by_pkg})
         return res
 
     @staticmethod
@@ -1386,14 +1518,14 @@ class UrcBridge:
 
     def _fake_poll(self, room, last_id):
         if not self.fake["General"]:
-            for u, m in [("t-deck", "hey! anyone tried the LoRa cap yet?"), ("zerocalc", "yep, works fine on EU_868"),
-                         ("t-deck", "nice, trying it tonight"), ("picocalc", "sending this from my phone through BlackLight 😎")]:
+            for u, m in [("deck-01", "hey! anyone tried the LoRa cap yet?"), ("calc-02", "yep, works fine on EU_868"),
+                         ("deck-01", "nice, trying it tonight"), ("pico-03", "sending this from my phone through BlackLight 😎")]:
                 self._fake_add("General", u, m)
-            self._fake_add("Hardware", "picocalc", "alguém tem o pinout do CC1101?")
-            self._fake_add("General", "server", "zerocalc entered #General", "1")
+            self._fake_add("Hardware", "pico-03", "anyone has the CC1101 pinout?")
+            self._fake_add("General", "server", "calc-02 entered #General", "1")
         if random.random() < 0.15:
-            self._fake_add(room, random.choice(["t-deck", "zerocalc", "picocalc"]),
-                           random.choice(["lol", "isso é brutal", "já atualizei", "qual a versão?", "👍"]))
+            self._fake_add(room, random.choice(["deck-01", "calc-02", "pico-03"]),
+                           random.choice(["lol", "that is great", "just updated", "which version?", "👍"]))
         return [m for m in self.fake[room] if m["id"] > int(last_id or 0)][-80:]
 
 
@@ -1704,20 +1836,22 @@ class Server:
         self.bb.clients = lambda: len(self.hub.clients)
         self.bb.battery = lambda: self.system._battery()
         self.apps = Apps(self.dev, self.registry, self.hub)
+        self.apps.local_file = cache / "local-pkgs.json"
         self.apps.bb = self.bb
         self.stats = Stats(cache, self.registry, self.dev)
         shots = sorted(Path(args.dev_pool).glob("*/screenshots/*.png"))[:40:7] if args.dev_pool else []
         self.screen = Screen(self.dev, shots)
         self.keyboard = Keyboard(self.dev)
         self.terms = Terminals(conf / "terminal.on")
+        self._fails = {}
         fs_root = Path(args.files_root).expanduser()
         if self.dev:
             fs_root = Path("/tmp/cpzd-dev-home")
             if not fs_root.exists():
-                (fs_root / "capturas").mkdir(parents=True)
+                (fs_root / "captures").mkdir(parents=True)
                 (fs_root / "apps").mkdir()
-                (fs_root / "notas.txt").write_text("Olá do CPZ!\n")
-                (fs_root / "capturas" / "sub-ghz-433.cu8").write_bytes(os.urandom(48000))
+                (fs_root / "notes.txt").write_text("Hello from the CPZ!\n")
+                (fs_root / "captures" / "sub-ghz-433.cu8").write_bytes(os.urandom(48000))
         self.files = Files(fs_root)
         self.cpz_muted = False
         self.urc = UrcBridge(self.dev)
@@ -1728,9 +1862,50 @@ class Server:
     # ── autenticação ──
 
     # ── autenticação ──
+    # tentativas falhadas por endereço: depois de FAIL_MAX erros em FAIL_WINDOW s, bloqueia FAIL_LOCK s
+    FAIL_MAX, FAIL_WINDOW, FAIL_LOCK = 10, 60, 120
+
+    def _peer(self, req) -> str:
+        try:
+            return str(req.writer.get_extra_info("peername")[0])
+        except Exception:
+            return "?"
+
+    def locked(self, req) -> bool:
+        rec = self._fails.get(self._peer(req))
+        return bool(rec and rec[1] > time.monotonic())
+
+    def origin_ok(self, req) -> bool:
+        """Pedidos vindos de outra página web (CSRF / WebSocket de outro site) são recusados."""
+        o = req.header("origin")
+        if not o:
+            return True                      # pedidos que não vêm de um browser (curl, scripts)
+        host = req.header("host")
+        try:
+            return urlsplit(o).netloc.lower() == host.lower()
+        except Exception:
+            return False
+
     def authed(self, req) -> bool:
+        if self.locked(req) or not self.origin_ok(req):
+            return False
         t = req.header("x-cpz-token") or req.query.get("t", "")
-        return secrets.compare_digest(t, self.token)
+        ok = secrets.compare_digest(t, self.token)
+        peer = self._peer(req)
+        now = time.monotonic()
+        if ok:
+            self._fails.pop(peer, None)
+        else:
+            n, until, first = self._fails.get(peer, (0, 0, now))
+            if now - first > self.FAIL_WINDOW:
+                n, first = 0, now
+            n += 1
+            until = now + self.FAIL_LOCK if n >= self.FAIL_MAX else 0
+            self._fails[peer] = (n, until, first)
+            if len(self._fails) > 500:
+                self._fails.clear()
+            self.bb.note(f"token errado de {peer} ({n})")
+        return ok
 
     async def rpc(self, c: Client, m: str, p: dict):
         # terminal: tratado primeiro e sem esperas, para as teclas chegarem pela ordem em que foram carregadas
@@ -1775,6 +1950,8 @@ class Server:
 
         if m == "store.stats":
             return self.stats.summary()
+        if m == "hw.caps":
+            return hw_caps(self.dev)
         if m == "store.refresh":
             ok = await self.registry.refresh(force=True)
             return {"ok": ok, "apps": len(self.registry.by_pkg)}
@@ -1784,6 +1961,13 @@ class Server:
         if m == "apps.install":
             await SUDO.ensure(p.get("sudo_pw"))
             asyncio.create_task(self._safe(self.apps.install(p.get("package"))))
+            return "started"
+        if m == "apps.install_local":
+            await SUDO.ensure(p.get("sudo_pw"))
+            lid = str(p.get("id", ""))
+            if lid not in self.apps.local:
+                raise RpcError("o ficheiro já não está no CPZ, envia-o outra vez")
+            asyncio.create_task(self._safe(self.apps.install_local(lid)))
             return "started"
         if m == "apps.remove":
             await SUDO.ensure(p.get("sudo_pw"))
@@ -2091,7 +2275,7 @@ class Server:
                 while True:
                     n += 1
                     ts = time.strftime("%Y-%m-%dT%H:%M:%S")
-                    lines = [f"{ts} CardputerZ {unit or random.choice(units)}[{400 + n}]: {random.choice(msgs)}"
+                    lines = [f"{ts} cardputerzero {unit or random.choice(units)}[{400 + n}]: {random.choice(msgs)}"
                              for _ in range(random.randint(1, 3))]
                     await c.send({"ev": "logs.lines", "p": {"lines": lines}})
                     await asyncio.sleep(0.8)
@@ -2131,7 +2315,7 @@ class Server:
     async def _net_scan(self, rescan: bool):
         if self.dev:
             await asyncio.sleep(0.6)
-            return [{"ssid": "MEO-Casa", "signal": 72, "security": "WPA2", "active": True},
+            return [{"ssid": "Home-WiFi", "signal": 72, "security": "WPA2", "active": True},
                     {"ssid": "NOS-5G-Vizinho", "signal": 48, "security": "WPA2", "active": False},
                     {"ssid": "Oficina", "signal": 31, "security": "WPA3", "active": False},
                     {"ssid": "Café Central", "signal": 22, "security": "", "active": False}]
@@ -2163,7 +2347,7 @@ class Server:
         if path.startswith("/api/"):
             if path == "/api/info":
                 return json_response({"name": "BlackLight", "version": VERSION, "dev": self.dev,
-                                      "hostname": "CardputerZ" if self.dev else socket.gethostname()})
+                                      "hostname": "cardputerzero" if self.dev else socket.gethostname()})
             if not self.authed(req):
                 return json_response({"error": "token inválido"}, 401)
             if path == "/api/ping":
@@ -2174,6 +2358,8 @@ class Server:
                 return self.h_qr(req)
             if path == "/api/fs/get":
                 return self.h_fs_get(req)
+            if path == "/api/apps/upload" and req.method == "PUT":
+                return await self.h_apps_upload(req)
             if path == "/api/fs/put" and req.method == "PUT":
                 return await self.h_fs_put(req)
             return json_response({"error": "não existe"}, 404)
@@ -2284,6 +2470,38 @@ class Server:
             return Response(404, "não encontrado")
         name = p.name.replace('"', "")
         return FileResponse(p, {"Content-Disposition": f'attachment; filename="{name}"'})
+
+    async def h_apps_upload(self, req):
+        """Recebe um .deb do telemóvel/PC, valida-o e devolve os dados para o utilizador confirmar."""
+        a = self.apps
+        a.local_cleanup()
+        if len(a.local) >= 5:
+            return json_response({"error": "demasiados ficheiros à espera, instala ou espera uma hora"}, 429)
+        if not (0 < req.length <= a.LOCAL_MAX):
+            return json_response({"error": f"tamanho inválido (máximo {a.LOCAL_MAX // 1048576} MB)"}, 413)
+        lid = secrets.token_hex(6)
+        dest = a._local_dir() / f"local-{lid}.deb"
+        left = req.length
+        try:
+            with open(dest, "wb") as f:
+                while left > 0:
+                    chunk = await req.reader.read(min(256 * 1024, left))
+                    if not chunk:
+                        raise ConnectionError("upload interrompido")
+                    f.write(chunk)
+                    left -= len(chunk)
+            mark_body_read(req)
+            info = await a.inspect_local(dest, req.length)
+        except RpcError as e:
+            dest.unlink(missing_ok=True)
+            return json_response({"error": str(e)}, 400)
+        except BaseException:
+            dest.unlink(missing_ok=True)
+            raise
+        info.update(id=lid, path=str(dest), t=time.time())
+        a.local[lid] = info
+        self.bb.note(f"deb local {info['package']} {info['version']}")
+        return json_response({k: v for k, v in info.items() if k not in ("path", "t")})
 
     async def h_fs_put(self, req):
         try:

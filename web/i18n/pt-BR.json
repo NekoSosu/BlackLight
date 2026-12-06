@@ -176,5 +176,11 @@
  "Letra maior": "Letra maior",
  "Desativar terminal": "Desativar terminal",
  "Comandos no CPZ, com resultado que podes copiar": "Comandos no CPZ, com resultado que podes copiar",
- "Selecionar": "Selecionar"
+ "Selecionar": "Selecionar",
+ "A enviar… {n}%": "Enviando… {n}%",
+ "o envio falhou": "o envio falhou",
+ "Esta versão já está instalada. Vai ser reinstalada.": "Esta versão já está instalada. Será reinstalada.",
+ "Já tens a versão {v}. Vai ser substituída.": "Você já tem a versão {v}. Ela será substituída.",
+ "Um .deb corre com permissões de root ao instalar. Instala apenas ficheiros em que confias.": "Um .deb roda com permissões de root ao instalar. Instale apenas arquivos em que você confia.",
+ "Não é uma app do menu do CPZ: é um pacote do sistema.": "Não é um app do menu do CPZ: é um pacote do sistema."
 }

@@ -15,7 +15,7 @@ import * as logs from './views/logs.js';
 import * as terminal from './views/terminal.js';
 import * as device from './views/device.js';
 
-window.CPZ_VERSION = '0.5.3';
+window.CPZ_VERSION = '0.6.0';
 
 const NAV = [
   { id: 'home', label: t('Início'), icon: 'home', view: home },
