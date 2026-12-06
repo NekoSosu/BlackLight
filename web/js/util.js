@@ -91,10 +91,13 @@ export function debounce(fn, ms) {
 
 // ── toasts ──
 let toastBox;
-export function toast(msg, kind = 'info', ms = 3200) {
+// action opcional: { label, onClick } — um botão dentro do aviso
+export function toast(msg, kind = 'info', ms = 3200, action = null) {
   if (!toastBox) { toastBox = h('div', { class: 'toasts', 'aria-live': 'polite' }); document.body.append(toastBox); }
   const names = { ok: 'check', error: 'x', info: 'bolt' };
-  const t = h('div', { class: `toast toast-${kind}` }, ic(names[kind] || 'bolt', 18), h('span', null, msg));
+  const t = h('div', { class: `toast toast-${kind}` }, ic(names[kind] || 'bolt', 18), h('span', null, msg),
+    action ? h('button', { class: 'toast-act', onclick: () => { t.remove(); action.onClick(); } }, action.label) : null);
+  if (action) ms = Math.max(ms, 9000);
   toastBox.append(t);
   requestAnimationFrame(() => t.classList.add('in'));
   setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 300); }, ms);

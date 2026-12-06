@@ -72,6 +72,8 @@ class Handled:
 # ───────────────────────── WebSocket ─────────────────────────
 
 class WebSocket:
+    SEND_TIMEOUT = 8.0     # segundos até desistir de um cliente que não recebe
+
     def __init__(self, reader, writer):
         self.reader = reader
         self.writer = writer
@@ -88,12 +90,20 @@ class WebSocket:
             head = struct.pack("!BBH", 0x80 | opcode, 126, n)
         else:
             head = struct.pack("!BBQ", 0x80 | opcode, 127, n)
-        async with self._lock:
-            try:
+        try:
+            # Nunca esperar para sempre por um cliente parado (telemóvel em repouso, Wi-Fi fraco):
+            # se o envio demorar, a ligação é cortada e o resto do BlackLight segue sem ficar preso.
+            async with self._lock:
                 self.writer.write(head + payload)
-                await self.writer.drain()
-            except (ConnectionError, RuntimeError):
-                self.closed = True
+                await asyncio.wait_for(self.writer.drain(), self.SEND_TIMEOUT)
+        except (ConnectionError, RuntimeError):
+            self.closed = True
+        except asyncio.TimeoutError:
+            self.closed = True
+            try:
+                self.writer.transport.abort()
+            except Exception:
+                pass
 
     async def send_str(self, s: str):
         await self._send(0x1, s.encode())

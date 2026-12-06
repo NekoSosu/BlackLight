@@ -126,10 +126,10 @@ export function bindApi(api) {
     if (p.stage === 'done' || p.stage === 'removed') {
       S.progress.delete(p.package);
       loadInstalled();
-      toast(p.stage === 'done' ? `${name} instalada` : `${name} removida`, 'ok');
+      toast(p.stage === 'done' ? t('{name} instalada', { name }) : t('{name} removida', { name }), 'ok');
     } else if (p.stage === 'error') {
       S.progress.delete(p.package);
-      toast(`${name}: ${p.msg}`, 'error', 6000);
+      import('./bugreport.js').then((m) => m.errorToast(`${name}: ${p.msg}`, `Install failed: ${p.package}`));
     } else {
       S.progress.set(p.package, p);
     }
@@ -179,10 +179,10 @@ export async function installApp(pkg) {
   S.progress.set(pkg, { package: pkg, stage: 'queued', pct: 0, msg: 'A preparar…' });
   emit('progress', { package: pkg });
   try { await privCall('apps.install', { package: pkg }); }
-  catch (e) { S.progress.delete(pkg); emit('progress', { package: pkg }); if (!(e instanceof Cancelled)) toast(e.message, 'error'); }
+  catch (e) { S.progress.delete(pkg); emit('progress', { package: pkg }); if (!(e instanceof Cancelled)) import('./bugreport.js').then((m) => m.errorToast(e.message, `Install failed: ${pkg}`)); }
 }
 
 export async function removeApp(pkg) {
   try { await privCall('apps.remove', { package: pkg }, 300000); }
-  catch (e) { if (!(e instanceof Cancelled)) toast(e.message, 'error'); }
+  catch (e) { if (!(e instanceof Cancelled)) import('./bugreport.js').then((m) => m.errorToast(e.message, `Remove failed: ${pkg}`)); }
 }

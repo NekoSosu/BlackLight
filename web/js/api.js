@@ -83,6 +83,11 @@ export class Api extends EventTarget {
     });
   }
 
+  // Envio sem esperar resposta (teclas do terminal): mais leve do que call()
+  notify(m, p = {}) {
+    if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ m, p }));
+  }
+
   // Subscrições que devem voltar a ser pedidas se a ligação cair
   keep(m, p) { this.wanted.set(m, p); return this.call(m, p).catch(() => {}); }
   drop(m, stopMethod, stopParams = {}) {

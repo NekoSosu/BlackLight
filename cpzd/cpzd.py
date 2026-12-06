@@ -11,18 +11,25 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
+import fcntl
 import hashlib
 import json
 import logging
 import math
 import os
+import pty
+import subprocess
+import tempfile
 import pwd
 import random
 import re
 import secrets
 import shutil
+import signal
 import socket
 import struct
+import termios
 import time
 import zlib
 from pathlib import Path
@@ -36,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from httpd import (FileResponse, Handled, Response, StaticFiles, WebSocket, json_response,  # noqa: E402
                    mark_body_read, serve, websocket_accept)
 
-VERSION = "0.5.0"
+VERSION = "0.5.3"
 KBD_DEV = "/dev/input/cardputer-zero-internal"
 REGISTRY_URL = "https://cardputerzero.github.io/generated/registry.json"
 HELPER = str(Path(__file__).resolve().parent / "cpzd-helper")
@@ -505,6 +512,7 @@ class Apps:
         self.reg = registry
         self.hub = hub
         self.job_lock = asyncio.Lock()
+        self.bb = type("NoBB", (), {"note": staticmethod(lambda *a, **k: None)})()   # trocado pela caixa negra real no Server
         self.dev_installed: dict[str, str] = {}
 
     async def installed(self):
@@ -579,7 +587,13 @@ class Apps:
         return True
 
     async def _progress(self, pkg, stage, pct, msg=""):
-        await self.hub.broadcast("apps.progress", {"package": pkg, "stage": stage, "pct": pct, "msg": msg})
+        # O progresso é só informação: nunca pode segurar a fila de instalações.
+        try:
+            await asyncio.wait_for(self.hub.broadcast("apps.progress", {"package": pkg, "stage": stage, "pct": pct, "msg": msg}), 12)
+        except Exception:
+            pass
+        if stage in ("done", "error", "queued"):
+            self.bb.note(f"apps {pkg} {stage} {msg[:60]}", sync=stage != "queued")
 
     async def _real_install(self, pkg, app):
         dl = app["download"]
@@ -833,6 +847,265 @@ KEYCODES = {
 }
 
 
+class TermSession:
+    """Um shell real (pseudo-terminal) a correr como o utilizador do serviço, igual a entrar por SSH."""
+    RING = 200_000          # bytes de histórico guardados para voltar a ligar
+    HIGH = 512_000          # acima disto pára de ler até o telemóvel despachar
+
+    def __init__(self, sid, cols, rows, loop):
+        self.sid, self.loop = sid, loop
+        self.ring = bytearray()
+        self.out = bytearray()          # ainda por enviar ao cliente
+        self.client = None
+        self.detached = time.time()
+        self.alive = True
+        self.reading = False
+        self.pumping = False
+        self.inbuf = bytearray()
+        self.writing = False
+        pw = pwd.getpwuid(os.getuid())
+        shell = pw.pw_shell if pw.pw_shell and os.path.exists(pw.pw_shell) and not pw.pw_shell.endswith(("nologin", "false")) else "/bin/bash"
+        env = {k: v for k, v in os.environ.items() if k in ("PATH", "XDG_RUNTIME_DIR")}
+        env.update(HOME=pw.pw_dir, USER=pw.pw_name, LOGNAME=pw.pw_name, SHELL=shell, TERM="xterm-256color", COLORTERM="truecolor",
+                   LANG=TermSession.locale())
+        master, slave = pty.openpty()
+        self.master = master
+        self._winsize(cols, rows)
+        try:
+            self.proc = subprocess.Popen(
+                [shell, "-l"], stdin=slave, stdout=slave, stderr=slave, cwd=pw.pw_dir if os.path.isdir(pw.pw_dir) else "/",
+                env=env, start_new_session=True, close_fds=True,
+                preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 1))
+        finally:
+            os.close(slave)
+        os.set_blocking(master, False)
+        self._resume_read()
+
+    _locale = None
+
+    @classmethod
+    def locale(cls):
+        """Idioma do terminal. O do sistema (ex.: en_US.UTF-8) pode não estar gerado no CPZ, e sem um UTF-8
+        válido o bash falha a largura dos acentos, avisa a cada comando e desenha mal as linhas compridas."""
+        if cls._locale is None:
+            want = os.environ.get("LC_ALL") or os.environ.get("LANG") or ""
+            norm = lambda x: x.lower().replace("-", "")
+            try:
+                have = {norm(x) for x in subprocess.run(["locale", "-a"], capture_output=True, text=True, timeout=3).stdout.split()}
+            except Exception:
+                have = set()
+            cls._locale = want if want and norm(want) in have and "utf8" in norm(want) else "C.UTF-8"
+        return cls._locale
+
+    def _winsize(self, cols, rows):
+        cols, rows = max(10, min(300, int(cols or 80))), max(3, min(100, int(rows or 24)))
+        try:
+            fcntl.ioctl(self.master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
+        except OSError:
+            pass
+
+    def resize(self, cols, rows):
+        if self.alive:
+            self._winsize(cols, rows)
+
+    def _resume_read(self):
+        if self.alive and not self.reading:
+            self.loop.add_reader(self.master, self._on_read)
+            self.reading = True
+
+    def _pause_read(self):
+        if self.reading:
+            self.loop.remove_reader(self.master)
+            self.reading = False
+
+    def _on_read(self):
+        try:
+            data = os.read(self.master, 65536)
+        except BlockingIOError:
+            return
+        except OSError:
+            data = b""
+        if not data:
+            self._finish()
+            return
+        self.ring += data
+        if len(self.ring) > self.RING:
+            del self.ring[:len(self.ring) - self.RING]
+        if self.client is not None:
+            self.out += data
+            if len(self.out) > self.HIGH:
+                self._pause_read()
+            self._kick()
+
+    def _kick(self):
+        if not self.pumping and self.out and self.client is not None:
+            self.pumping = True
+            asyncio.ensure_future(self._pump())
+
+    async def _pump(self):
+        try:
+            while self.out and self.client is not None and not self.client.ws.closed:
+                chunk = bytes(self.out[:16384])
+                del self.out[:16384]
+                await self.client.send({"ev": "term.out", "p": {"id": self.sid, "d": base64.b64encode(chunk).decode()}})
+                if self.alive and len(self.out) < self.HIGH // 2:
+                    self._resume_read()
+        except Exception:
+            pass
+        finally:
+            self.pumping = False
+            if self.out and self.client is not None and not self.client.ws.closed:
+                self._kick()
+
+    def attach(self, client):
+        self.client = client
+        self.detached = None
+        self.out.clear()
+
+    def detach(self, client):
+        if self.client is client:
+            self.client = None
+            self.out.clear()
+            self.detached = time.time()
+            self._resume_read()
+
+    # entrada: o dado é guardado já (por ordem), a escrita no pty faz-se em segundo plano
+    def feed(self, data: bytes):
+        if self.alive and data:
+            self.inbuf += data
+            if not self.writing:
+                self.writing = True
+                asyncio.ensure_future(self._write())
+
+    async def _write(self):
+        try:
+            while self.inbuf and self.alive:
+                try:
+                    n = os.write(self.master, bytes(self.inbuf[:4096]))
+                    del self.inbuf[:n]
+                except BlockingIOError:
+                    await asyncio.sleep(0.01)
+                except OSError:
+                    break
+        finally:
+            self.writing = False
+
+    def _finish(self):
+        if not self.alive:
+            return
+        self.alive = False
+        self._pause_read()
+        try:
+            code = self.proc.wait(timeout=1)
+        except Exception:
+            code = None
+        try:
+            os.close(self.master)
+        except OSError:
+            pass
+        cl = self.client
+        if cl is not None and not cl.ws.closed:
+            asyncio.ensure_future(cl.send({"ev": "term.exit", "p": {"id": self.sid, "code": code}}))
+
+    def kill(self):
+        if not self.alive:
+            return
+        self.alive = False
+        self._pause_read()
+        pid = self.proc.pid
+
+        def sig(n):
+            try:
+                os.killpg(pid, n)
+            except OSError:
+                pass
+        sig(signal.SIGHUP)
+        self.loop.call_later(2.0, lambda: self.proc.poll() is None and sig(signal.SIGKILL))
+        self.loop.call_later(2.5, self.proc.poll)        # recolhe o processo (sem zombies)
+        try:
+            os.close(self.master)
+        except OSError:
+            pass
+
+
+class Terminals:
+    """Terminal remoto. Desligado por omissão: o utilizador ativa-o no BlackLight, e fica
+    registado num ficheiro de configuração. As sessões sobrevivem a o telemóvel adormecer."""
+    MAX = 3
+    IDLE = 900               # segundos sem ninguém ligado até fechar a sessão
+
+    def __init__(self, flag: Path):
+        self.flag = flag
+        self.sessions: dict[str, TermSession] = {}
+
+    def enabled(self):
+        return self.flag.exists()
+
+    def set_enabled(self, on: bool):
+        if on:
+            self.flag.parent.mkdir(parents=True, exist_ok=True)
+            self.flag.write_text("on\n")
+        else:
+            self.flag.unlink(missing_ok=True)
+            self.kill_all()
+
+    def info(self):
+        return {"enabled": self.enabled(), "max": self.MAX,
+                "sessions": [s.sid for s in self.sessions.values() if s.alive]}
+
+    def open(self, c, sid, cols, rows):
+        if not self.enabled():
+            raise RpcError("terminal desativado: ativa-o primeiro")
+        s = self.sessions.get(sid) if sid else None
+        if s is not None and not s.alive:
+            self.sessions.pop(sid, None)
+            s = None
+        replay = b""
+        if s is None:
+            live = [x for x in self.sessions.values() if x.alive]
+            if len(live) >= self.MAX:
+                raise RpcError(f"há demasiadas sessões abertas (máximo {self.MAX})")
+            sid = secrets.token_hex(4)
+            s = TermSession(sid, cols, rows, asyncio.get_running_loop())
+            self.sessions[sid] = s
+        else:
+            replay = bytes(s.ring)
+            s.resize(cols, rows)
+        if s.client is not None and s.client is not c:
+            s.detach(s.client)           # um telemóvel de cada vez: o último a ligar fica com a sessão
+        s.attach(c)
+        return {"id": s.sid, "replay": base64.b64encode(replay).decode()}
+
+    def get(self, sid):
+        s = self.sessions.get(str(sid))
+        if not s or not s.alive:
+            raise RpcError("sessão do terminal terminou")
+        return s
+
+    def close(self, sid):
+        s = self.sessions.pop(str(sid), None)
+        if s:
+            s.kill()
+
+    def detach_client(self, c):
+        for s in list(self.sessions.values()):
+            s.detach(c)
+
+    def kill_all(self):
+        for s in list(self.sessions.values()):
+            s.kill()
+        self.sessions.clear()
+
+    async def reaper(self):
+        while True:
+            await asyncio.sleep(30)
+            now = time.time()
+            for sid, s in list(self.sessions.items()):
+                if not s.alive or (s.detached and now - s.detached > self.IDLE):
+                    self.close(sid)
+
+
+
 class Keyboard:
     """Injeta eventos diretamente no teclado físico do CPZ (event3).
 
@@ -857,6 +1130,32 @@ class Keyboard:
             self.fd = os.open(KBD_DEV, os.O_WRONLY | os.O_NONBLOCK)
         except PermissionError:
             raise RpcError("sem permissão para o teclado (grupo input)")
+
+    MAX_STEPS = 20000
+
+    @staticmethod
+    def check_steps(steps):
+        """Valida uma lista de [carregar, soltar] (cada um com pares [tecla, 0|1|2])."""
+        if not isinstance(steps, list) or not steps:
+            raise RpcError("nada para escrever")
+        if len(steps) > Keyboard.MAX_STEPS:
+            raise RpcError(f"texto demasiado grande (máximo {Keyboard.MAX_STEPS} caracteres)")
+        out = []
+        for st in steps:
+            if not isinstance(st, list) or len(st) != 2:
+                raise RpcError("sequência inválida")
+            for part in st:
+                if not isinstance(part, list) or len(part) > 8:
+                    raise RpcError("sequência inválida")
+            out.append((st[0], st[1]))
+        return out
+
+    def release_all(self):
+        """Solta modificadores que possam ter ficado carregados (ex.: escrita interrompida)."""
+        try:
+            self.events([[k, 0] for k in ("KEY_CD", "KEY_DVD", "KEY_LEFTSHIFT", "KEY_LEFTCTRL", "KEY_LEFTALT")])
+        except RpcError:
+            pass
 
     def events(self, seq):
         if not isinstance(seq, list) or len(seq) > 64:
@@ -1172,14 +1471,213 @@ class Hub:
         self.clients: set[Client] = set()
 
     async def broadcast(self, ev, payload):
-        for c in list(self.clients):
+        """Envia a todos os clientes ao mesmo tempo; um cliente lento não atrasa os outros nem quem chamou."""
+        async def one(c):
             try:
-                await c.send({"ev": ev, "p": payload})
+                await asyncio.wait_for(c.send({"ev": ev, "p": payload}), 10)
             except Exception:
-                pass
+                self.clients.discard(c)
+                try:
+                    c.ws.closed = True
+                except Exception:
+                    pass
+        cs = list(self.clients)
+        if cs:
+            await asyncio.gather(*(one(c) for c in cs))
 
 
 # ───────────────────────── servidor ─────────────────────────
+
+# ───────────────────────── caixa negra ─────────────────────────
+
+class BlackBox:
+    """Registo que sobrevive a reinícios, para perceber porque o CPZ reiniciou.
+
+    Escreve, em ~/.local/state/blacklight/, um registo curto com o que o BlackLight estava
+    a fazer (pedidos, loja, ligações) e os sinais vitais do CPZ (carga, memória, temperatura,
+    tensão/limitação do Raspberry Pi, bateria). As linhas importantes são gravadas logo no disco.
+    No arranque seguinte compara o estado: se o BlackLight não fechou de forma limpa, diz se foi
+    o próprio serviço a falhar ou o CPZ inteiro a reiniciar, e guarda uma análise (com as mensagens
+    do kernel do arranque anterior, quando o journal as guarda). Nada sai do CPZ sem o utilizador
+    enviar o relatório de problemas; IPs e tokens são mascarados.
+    """
+    MAX = 200_000
+    BEAT = 10                # segundos entre sinais vitais
+    QUIET = {"sys.info", "sys.watch", "input.events", "input.cancel", "term.in", "term.resize", "screen.start", "screen.stop", "audio.start",
+             "audio.stop", "logs.start", "logs.stop"}
+    THR_BITS = {0: "UNDERVOLT", 1: "FREQ-CAP", 2: "THROTTLED", 3: "TEMP-LIMIT",
+                16: "undervolt-antes", 17: "freq-cap-antes", 18: "throttled-antes", 19: "temp-limit-antes"}
+
+    def __init__(self, dev=False, base=None):
+        self.dev = dev
+        root = base or (Path(os.environ.get("XDG_STATE_HOME") or (Path.home() / ".local" / "state")) / "blacklight")
+        self.dir = Path(root)
+        self.logf = self.dir / "blackbox.log"
+        self.state = self.dir / "state"
+        self.crash = self.dir / "ultimo-reinicio.txt"
+        self.recent = []                     # últimos eventos em memória
+        self.prev = {"kind": "primeiro-arranque"}
+        self.clients = lambda: 0
+        self.battery = lambda: None
+        self.ok = False
+        try:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            self.ok = True
+        except OSError as e:
+            log.info("caixa negra desativada: %s", e)
+
+    @staticmethod
+    def boot_id():
+        return read("/proc/sys/kernel/random/boot_id", "?")
+
+    def note(self, msg, sync=False):
+        line = time.strftime("%Y-%m-%d %H:%M:%S ") + msg
+        self.recent = (self.recent + [line])[-60:]
+        if not self.ok:
+            return
+        try:
+            if self.logf.exists() and self.logf.stat().st_size > self.MAX:
+                self.logf.replace(self.dir / "blackbox.log.1")
+            with open(self.logf, "a") as f:
+                f.write(line + "\n")
+                f.flush()
+                if sync:
+                    os.fsync(f.fileno())
+        except OSError:
+            pass
+
+    def _write_state(self, text):
+        try:
+            tmp = self.state.with_suffix(".tmp")
+            with open(tmp, "w") as f:
+                f.write(text)
+                f.flush()
+                os.fsync(f.fileno())
+            tmp.replace(self.state)
+        except OSError:
+            pass
+
+    def vitals(self):
+        v = {}
+        try:
+            v["load"] = round(os.getloadavg()[0], 2)
+        except OSError:
+            pass
+        mi = {}
+        for ln in (read("/proc/meminfo", "") or "").splitlines():
+            k, _, rest = ln.partition(":")
+            mi[k] = int(rest.split()[0]) if rest.split()[:1] and rest.split()[0].isdigit() else 0
+        if mi:
+            v["mem_livre_MB"] = mi.get("MemAvailable", 0) // 1024
+            v["swap_usada_MB"] = (mi.get("SwapTotal", 0) - mi.get("SwapFree", 0)) // 1024
+        m = re.search(r"VmRSS:\s+(\d+)", read("/proc/self/status", "") or "")
+        if m:
+            v["rss_MB"] = int(m[1]) // 1024
+        t = read("/sys/class/thermal/thermal_zone0/temp")
+        if t and t.lstrip("-").isdigit():
+            v["temp"] = round(int(t) / 1000, 1)
+        thr = read("/sys/devices/platform/soc/soc:firmware/get_throttled")
+        if thr is None:
+            try:
+                import subprocess
+                o = subprocess.run(["vcgencmd", "get_throttled"], capture_output=True, text=True, timeout=2).stdout
+                thr = o.split("=", 1)[1].strip() if "=" in o else None
+            except Exception:
+                thr = None
+        if thr is not None:
+            try:
+                n = int(thr, 16)
+                v["throttled"] = hex(n)
+                flags = [name for bit, name in self.THR_BITS.items() if n & (1 << bit)]
+                if flags:
+                    v["flags"] = ",".join(flags)
+            except ValueError:
+                pass
+        try:
+            b = self.battery()
+            if b:
+                v["bat"] = f"{b.get('percent')}%/{b.get('voltage')}V/{b.get('status')}"
+        except Exception:
+            pass
+        v["ws"] = self.clients()
+        return v
+
+    def _interesting(self, v):
+        return bool(v.get("flags")) or v.get("load", 0) > 2.5 or v.get("temp", 0) > 70 or v.get("mem_livre_MB", 999) < 60
+
+    async def loop(self):
+        while True:
+            v = await asyncio.get_running_loop().run_in_executor(None, self.vitals)
+            self.note("vitais " + " ".join(f"{k}={x}" for k, x in v.items()), sync=self._interesting(v))
+            await asyncio.sleep(self.BEAT)
+
+    async def start(self):
+        """Compara com o arranque anterior, regista este e devolve o tipo de paragem anterior."""
+        bid = self.boot_id()
+        old = read(self.state, "") if self.ok else ""
+        kind = "primeiro-arranque"
+        if old.startswith("running"):
+            same = f"boot={bid}" in old
+            kind = "falha-do-servico" if same else "reinicio-sem-fecho-limpo"
+        elif old.startswith("clean"):
+            kind = "fecho-limpo"
+        self.prev = {"kind": kind, "estado": old.strip()[:200]}
+        self._write_state(f"running boot={bid} pid={os.getpid()} v={VERSION} t={int(time.time())}\n")
+        self.note(f"arranque v{VERSION} · paragem anterior: {kind}", sync=True)
+        if kind in ("reinicio-sem-fecho-limpo", "falha-do-servico") and not self.dev:
+            try:
+                await self._analyse(kind)
+            except Exception as e:
+                self.note(f"análise falhou: {e}")
+        return kind
+
+    async def _analyse(self, kind):
+        parts = [f"Tipo: {kind}", f"Estado anterior: {self.prev.get('estado')}", ""]
+        parts.append("== Últimas linhas da caixa negra antes do arranque ==")
+        try:
+            parts += (self.logf.read_text().splitlines()[-45:-1])
+        except OSError:
+            pass
+        if kind == "reinicio-sem-fecho-limpo":
+            code, lb, _ = await run("journalctl", "--list-boots", "--no-pager", timeout=15)
+            boots = [x for x in lb.splitlines() if x.strip()]
+            if len(boots) < 2:
+                parts += ["", "== Arranque anterior ==",
+                          "O journal não guarda o arranque anterior (armazenamento volátil).",
+                          "Para guardar: sudo mkdir -p /var/log/journal && sudo systemctl restart systemd-journald"]
+            else:
+                code, kj, _ = await run("journalctl", "-b", "-1", "-k", "--no-pager", "-o", "short-monotonic", "-n", "400", timeout=25)
+                hits = [x for x in kj.splitlines()
+                        if re.search(r"(?i)under-?voltage|voltage|oom|out of memory|watchdog|panic|thermal|throttl|brown|reboot|restart|mmc|i/o error|segfault|killed", x)]
+                parts += ["", "== Kernel do arranque anterior (avisos relevantes) =="] + (hits[-25:] or ["(nenhum aviso relevante)"])
+                code, tail, _ = await run("journalctl", "-b", "-1", "--no-pager", "-o", "short-monotonic", "-n", "20", timeout=25)
+                parts += ["", "== Últimas 20 linhas do arranque anterior =="] + tail.splitlines()[-20:]
+        else:
+            code, j, _ = await run("journalctl", "-u", "blacklight", "--no-pager", "-o", "short-iso", "-n", "40", timeout=20)
+            parts += ["", "== Journal do serviço =="] + j.splitlines()[-40:]
+        try:
+            self.crash.write_text("\n".join(parts)[:30000] + "\n")
+        except OSError:
+            pass
+
+    def stop(self):
+        self.note("paragem limpa", sync=True)
+        self._write_state(f"clean boot={self.boot_id()} t={int(time.time())}\n")
+
+    @staticmethod
+    def _mask(text):
+        text = re.sub(r"(t=|token[=: ]+)[A-Za-z0-9_\-]{6,}", r"\1***", text)
+        return re.sub(r"\b(\d{1,3}\.){3}\d{1,3}\b", "x.x.x.x", text)
+
+    def report(self):
+        """Resumo para o relatório de problemas (sem IPs nem tokens)."""
+        crash = read(self.crash, "") if self.ok else ""
+        out = {"paragem_anterior": self.prev.get("kind"),
+               "cauda": [self._mask(x)[:240] for x in self.recent[-25:]]}
+        if crash and self.prev.get("kind") in ("reinicio-sem-fecho-limpo", "falha-do-servico"):
+            out["analise"] = [self._mask(x)[:240] for x in crash.splitlines()[:80]]
+        return out
+
 
 class Server:
     def __init__(self, args):
@@ -1202,11 +1700,16 @@ class Server:
         self.registry = Registry(cache, dev_reg)
         self.registry.load_cached()
         self.system = System(self.dev)
+        self.bb = BlackBox(self.dev)
+        self.bb.clients = lambda: len(self.hub.clients)
+        self.bb.battery = lambda: self.system._battery()
         self.apps = Apps(self.dev, self.registry, self.hub)
+        self.apps.bb = self.bb
         self.stats = Stats(cache, self.registry, self.dev)
         shots = sorted(Path(args.dev_pool).glob("*/screenshots/*.png"))[:40:7] if args.dev_pool else []
         self.screen = Screen(self.dev, shots)
         self.keyboard = Keyboard(self.dev)
+        self.terms = Terminals(conf / "terminal.on")
         fs_root = Path(args.files_root).expanduser()
         if self.dev:
             fs_root = Path("/tmp/cpzd-dev-home")
@@ -1230,6 +1733,27 @@ class Server:
         return secrets.compare_digest(t, self.token)
 
     async def rpc(self, c: Client, m: str, p: dict):
+        # terminal: tratado primeiro e sem esperas, para as teclas chegarem pela ordem em que foram carregadas
+        if m == "term.in":
+            self.terms.get(p.get("id")).feed(str(p.get("d", ""))[:65536].encode("utf-8", "replace"))
+            return True
+        if m == "term.resize":
+            self.terms.get(p.get("id")).resize(p.get("cols"), p.get("rows"))
+            return True
+        if m == "term.status":
+            return self.terms.info()
+        if m == "term.enable":
+            on = bool(p.get("on"))
+            self.terms.set_enabled(on)
+            self.bb.note(f"terminal {'ativado' if on else 'desativado'}", sync=True)
+            return self.terms.info()
+        if m == "term.open":
+            r = self.terms.open(c, p.get("id"), p.get("cols"), p.get("rows"))
+            self.bb.note("terminal aberto")
+            return r
+        if m == "term.close":
+            self.terms.close(p.get("id"))
+            return True
         if m == "sys.info":
             return await self.system.info()
         if m == "sys.watch":
@@ -1275,6 +1799,17 @@ class Server:
             return True
         if m == "input.events":
             return self.keyboard.events(p.get("ev"))
+        if m == "input.type":
+            # Escrita de texto colado: o ritmo entre teclas é controlado aqui (no CPZ), não pela rede
+            steps = self.keyboard.check_steps(p.get("steps"))
+            hold = max(0.012, min(0.2, float(p.get("hold", 0.025))))
+            gap = max(0.005, min(0.3, float(p.get("gap", 0.02))))
+            c.stop("type")
+            c.tasks["type"] = asyncio.create_task(self._type(c, steps, hold, gap))
+            return {"n": len(steps)}
+        if m == "input.cancel":
+            c.stop("type")
+            return True
 
         if m == "fs.list":
             return self.files.list(p.get("path", ""))
@@ -1319,18 +1854,101 @@ class Server:
             if self.dev:
                 await asyncio.sleep(1)
                 return True
-            code, out, err = await run("wifi-connect", ssid, pw, sudo=True, timeout=60)
+            args = [ssid]
+            pwfile = None
+            if pw:
+                DL_DIR.mkdir(parents=True, exist_ok=True)
+                fd, pwfile = tempfile.mkstemp(prefix="wifi-", dir=DL_DIR)
+                with os.fdopen(fd, "w") as f:
+                    f.write(pw)
+                args.append(pwfile)
+            try:
+                code, out, err = await run("wifi-connect", *args, sudo=True, timeout=60)
+            finally:
+                if pwfile:
+                    Path(pwfile).unlink(missing_ok=True)
             if code != 0:
                 raise RpcError((err or out).strip() or "não foi possível ligar")
             self.system._wifi_cache = (0.0, None)
             return True
+        if m == "diag.report":
+            return await self._diag()
+        if m == "sys.repair":
+            await SUDO.ensure(p.get("sudo_pw"))
+            if self.dev:
+                await asyncio.sleep(2)
+                return {"ok": True, "out": "dev: nada a reparar"}
+            code, out, err = await run("repair", sudo=True, timeout=1800)
+            text = (out + err).strip()
+            if code != 0:
+                raise RpcError(text.splitlines()[-1] if text else "a reparação falhou")
+            return {"ok": True, "out": "\n".join(text.splitlines()[-15:])}
         raise RpcError(f"método desconhecido: {m}")
+
+    async def _diag(self):
+        """Informação para os relatórios de problemas. Sem tokens, palavras-passe nem dados pessoais."""
+        info = await self.system.info()
+        keep = ("model", "os", "kernel", "hostname", "uptime", "cpu", "temp", "mem", "disk", "battery")
+        out = {"blacklight": VERSION, "python": sys.version.split()[0], "system": {k: info.get(k) for k in keep if k in info}}
+        out["system"].pop("hostname", None)
+        out["blackbox"] = self.bb.report()
+        if self.dev:
+            out["dpkg_ok"] = True
+            out["log"] = ["dev mode"]
+            out["apps"] = {"urc": "2.4.0"}
+            return out
+        code, audit, _ = await run("dpkg", "--audit", timeout=20)
+        upd = Path("/var/lib/dpkg/updates")
+        out["dpkg_ok"] = not audit.strip() and not (upd.is_dir() and any(upd.iterdir()))
+        if audit.strip():
+            out["dpkg_audit"] = audit.strip().splitlines()[:10]
+        code, j, _ = await run("journalctl", "-u", "blacklight", "--since", "-24h", "--no-pager", "-o", "short-iso", "-n", "400", timeout=20)
+        lines = []
+        for line in j.splitlines():
+            if "wifi-connect" in line:
+                continue          # nunca mandar nomes de redes/ficheiros de Wi-Fi
+            if re.search(r"(?i)erro|error|falh|fail|traceback|exception|warn", line):
+                line = re.sub(r"(t=|token[=: ]+)[A-Za-z0-9_\-]{6,}", r"\1***", line)
+                line = re.sub(r"\b(\d{1,3}\.){3}\d{1,3}\b", "x.x.x.x", line)
+                lines.append(line[:300])
+        out["log"] = lines[-25:]
+        try:
+            inst = await self.apps.installed()
+            out["apps"] = {x["package"]: x.get("version") for x in inst if x["package"] in ("urc", "blacklight")}
+        except Exception:
+            pass
+        return out
 
     async def _safe(self, coro):
         try:
             await coro
         except Exception as e:
             log.info("tarefa falhou: %s", e)
+
+    async def _type(self, c: Client, steps, hold: float, gap: float):
+        kb = self.keyboard
+        total, done, last = len(steps), 0, 0.0
+        try:
+            for down, up in steps:
+                kb.events(down)
+                try:
+                    await asyncio.sleep(hold)
+                finally:
+                    kb.events(up)
+                # depois de Enter dá-se mais tempo (o terminal pode estar a executar o comando)
+                await asyncio.sleep(gap + (0.08 if any(e and e[0] == "KEY_ENTER" for e in down) else 0))
+                done += 1
+                now = time.time()
+                if now - last > 0.25:
+                    last = now
+                    await c.send({"ev": "type.progress", "p": {"done": done, "total": total}})
+            await c.send({"ev": "type.done", "p": {"done": done, "total": total}})
+        except asyncio.CancelledError:
+            await c.send({"ev": "type.stopped", "p": {"done": done, "total": total}})
+        except RpcError as e:
+            await c.send({"ev": "type.error", "p": {"msg": str(e), "done": done, "total": total}})
+        finally:
+            kb.release_all()
 
     async def _watch_sys(self, c: Client, every: float):
         while True:
@@ -1578,6 +2196,7 @@ class Server:
         ws = WebSocket(req.reader, req.writer)
         c = Client(ws)
         self.hub.clients.add(c)
+        self.bb.note(f"ws ligado ({len(self.hub.clients)})", sync=True)
         await c.send({"ev": "hello", "p": {"cpzd": VERSION, "dev": self.dev}})
 
         async def heartbeat():
@@ -1602,24 +2221,39 @@ class Server:
             hb.cancel()
             had_audio = "audio" in c.tasks
             c.stop_all()
+            self.terms.detach_client(c)
             if had_audio:
                 await self._unmute_if_idle(c)
             self.hub.clients.discard(c)
+            self.bb.note(f"ws fechado ({len(self.hub.clients)})")
             await ws.close()
         return Handled
 
     async def _answer(self, c: Client, req: dict):
         rid = req.get("id")
+        m = str(req.get("m", ""))
+        loud = m not in BlackBox.QUIET
+        t0 = time.time()
+        if loud:
+            self.bb.note(f"rpc {m} >", sync=True)
         try:
-            r = await self.rpc(c, str(req.get("m", "")), req.get("p") or {})
-            await c.send({"id": rid, "ok": True, "r": r})
+            r = await self.rpc(c, m, req.get("p") or {})
+            if loud:
+                self.bb.note(f"rpc {m} < {int((time.time() - t0) * 1000)}ms")
+            if rid is not None:
+                await c.send({"id": rid, "ok": True, "r": r})
         except RpcError as e:
-            await c.send({"id": rid, "ok": False, "err": str(e)})
+            self.bb.note(f"rpc {m} ! {str(e)[:80]}")
+            if rid is not None:
+                await c.send({"id": rid, "ok": False, "err": str(e)})
         except Exception as e:
+            self.bb.note(f"rpc {m} !! {type(e).__name__}: {str(e)[:80]}", sync=True)
             log.exception("erro no método %s", req.get("m"))
-            await c.send({"id": rid, "ok": False, "err": f"erro interno: {e}"})
+            if rid is not None:
+                await c.send({"id": rid, "ok": False, "err": f"erro interno: {e}"})
 
     async def h_registry(self, req):
+        self.bb.note("http /api/registry", sync=True)
         if not self.registry.data:
             await self.registry.refresh()
         else:
@@ -1675,7 +2309,30 @@ class Server:
         mark_body_read(req)
         return json_response({"saved": [name]})
 
+    def _shutdown(self, main_task):
+        """Paragem limpa, mas nunca presa: se algo (ex.: leitura bloqueante do ecrã) impedir
+        o fecho normal, uma thread encerra o processo passados 4 s, em vez de o systemd esperar 90 s."""
+        try:
+            self.terms.kill_all()
+            self.bb.stop()
+        except Exception:
+            pass
+        import threading
+        t = threading.Timer(4.0, lambda: os._exit(0))
+        t.daemon = True
+        t.start()
+        main_task.cancel()
+
     async def start(self):
+        await self.bb.start()
+        asyncio.create_task(self.bb.loop())
+        asyncio.create_task(self.terms.reaper())
+        main_task = asyncio.current_task()
+        for sg in (signal.SIGTERM, signal.SIGINT):
+            try:
+                asyncio.get_running_loop().add_signal_handler(sg, lambda: self._shutdown(main_task))
+            except (NotImplementedError, RuntimeError):
+                pass
         srv = await serve(self.handle, self.args.host, self.args.port)
         asyncio.create_task(self.registry.refresh())
         asyncio.create_task(self.stats.loop())
@@ -1747,8 +2404,11 @@ def main():
     srv = Server(args)
     try:
         asyncio.run(srv.start())
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, asyncio.CancelledError):
         pass
+    # não esperar por threads do executor que possam estar presas
+    logging.shutdown()
+    os._exit(0)
 
 
 if __name__ == "__main__":

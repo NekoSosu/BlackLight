@@ -112,3 +112,35 @@ export function fromKeyboardEvent(e) {
   }
   return null;
 }
+
+// ── texto colado → sequência de teclas ──
+// Só há teclas para ASCII. Aspas/travessões "inteligentes" são trocados pelos simples
+// e as letras acentuadas perdem o acento; o resto é ignorado e devolvido em `skipped`.
+const SMART = { '\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"', '\u2013': '-', '\u2014': '-', '\u00a0': ' ', '\u2026': '...' };
+
+function charKey(ch) {
+  if (ch === '\n') return { key: 'enter', layer: 'base' };
+  if (ch === '\t') return { key: 'tab', layer: 'base' };
+  if (ch === ' ') return { key: 'space', layer: 'base' };
+  if (/[a-z0-9]/.test(ch)) return { key: ch, layer: 'base' };
+  if (/[A-Z]/.test(ch)) return { key: ch.toLowerCase(), layer: 'shift' };
+  if (SYM_CHAR[ch]) return { key: SYM_CHAR[ch], layer: 'sym' };
+  return null;
+}
+
+export function textToSteps(text) {
+  const steps = [], skipped = new Map();
+  let stripped = 0;
+  const src = String(text).replace(/\r\n?/g, '\n').replace(/[\u2018\u2019\u201c\u201d\u2013\u2014\u00a0\u2026]/g, (c) => SMART[c]);
+  for (const ch of src) {
+    let m = charKey(ch);
+    if (!m) {
+      const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (base !== ch && base.length === 1 && (m = charKey(base))) stripped++;
+    }
+    if (!m) { if (ch !== '\r') skipped.set(ch, (skipped.get(ch) || 0) + 1); continue; }
+    const ev = press(m.key, m.layer);
+    steps.push([ev.down, ev.up]);
+  }
+  return { steps, skipped, stripped };
+}

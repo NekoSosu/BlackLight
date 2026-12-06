@@ -2,10 +2,34 @@ import { t, LANGS, LANG, detect, getLangSetting, setLang } from '../i18n.js';
 import { h, ic, clear, toast, confirmDialog, dialog, copyText } from '../util.js';
 import { S, on, loadStore, privCall, Cancelled } from '../state.js';
 import { emptyState } from '../components.js';
+import { openBugReport, repairPackages, REPO } from '../bugreport.js';
 
 function bars(signal) {
   const n = signal > 75 ? 4 : signal > 50 ? 3 : signal > 25 ? 2 : 1;
   return h('span', { class: 'wbars' }, [1, 2, 3, 4].map((k) => h('i', { class: k <= n ? 'on' : '' })));
+}
+
+function helpPanel() {
+  const status = h('p', { class: 'muted small help-status' }, t('A verificar o sistema de pacotes…'));
+  const repairBtn = h('button', { class: 'btn', hidden: true, onclick: async () => { if (await repairPackages()) check(); } }, ic('wrench', 16), t('Reparar'));
+  async function check() {
+    try {
+      const d = await S.api.call('diag.report', {}, 30000);
+      status.replaceChildren(d.dpkg_ok === false
+        ? h('span', { class: 'bad' }, ic('x', 14), ' ', t('Há uma instalação interrompida. Repara antes de instalar apps.'))
+        : h('span', { class: 'good' }, ic('check', 14), ' ', t('Sistema de pacotes em ordem')));
+      repairBtn.hidden = d.dpkg_ok !== false;
+    } catch { status.textContent = ''; }
+  }
+  check();
+  return h('section', { class: 'panel' },
+    h('div', { class: 'panel-head' }, h('h2', null, ic('bug', 18), t('Problemas?'))),
+    h('p', null, t('Se algo não funcionar, conta-nos. Cada relatório entra na lista de correções do BlackLight.')),
+    status,
+    h('div', { class: 'row gap wrap' },
+      h('button', { class: 'btn primary', onclick: () => openBugReport() }, ic('bug', 16), t('Reportar um problema')),
+      repairBtn,
+      h('a', { class: 'btn ghost', href: `${REPO}/issues`, target: '_blank', rel: 'noopener' }, ic('link', 16), t('Problemas conhecidos'))));
 }
 
 export function render(root, { layout, setTheme, getTheme, forget }) {
@@ -108,6 +132,7 @@ export function render(root, { layout, setTheme, getTheme, forget }) {
         h('div', { class: 'panel-head' }, h('h2', null, ic('sun', 18), t('Aparência'))),
         h('div', { class: 'seg seg-lg' }, [['auto', t('Automático'), 'auto'], ['light', t('Claro'), 'sun'], ['dark', t('Escuro'), 'moon']].map(([v, l, i]) =>
           h('button', { class: theme === v ? 'on' : '', onclick: (e) => { setTheme(v); e.currentTarget.parentNode.querySelectorAll('button').forEach((b) => b.classList.remove('on')); e.currentTarget.classList.add('on'); } }, ic(i, 15), l)))),
+      helpPanel(),
       h('section', { class: 'panel panel-support' },
         h('div', { class: 'panel-head' }, h('h2', null, ic('heart', 18), t('Apoiar o projeto'))),
         h('p', null, t('O BlackLight é grátis e de código aberto. Foi desenhado e testado pelo rwr0n1n em hardware real, com a ajuda de ferramentas de IA.')),

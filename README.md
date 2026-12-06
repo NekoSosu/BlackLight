@@ -13,8 +13,12 @@ Open BlackLight on the CPZ, scan the QR code, done.
 - **Remote screen**: the CPZ screen live in the browser with sharp upscaling, sound from the
   CPZ speaker, and a full replica of the CPZ keyboard (Fn / Sym / Shift, double tap to lock).
   On a PC you can just type on your own keyboard
-- **Chat**: URC rooms and private messages in a Discord-style view. If URC isn't installed,
-  the tab installs it for you (it also shows up in the CPZ menu as a standalone app)
+  **Paste text** sends text or code from your phone to the CPZ, typed key by key at a speed you choose
+- **Terminal**: a real shell on the CPZ, like SSH, with copyable output, a key row for Esc / Tab /
+  Ctrl / arrows, and sessions that survive your phone going to sleep. **Off until you turn it on**
+- **Chat**: URC rooms and private messages in a Discord-style view, with `/msg`, `/r`, `/profile`
+  and `/clear`. If URC isn't installed, the tab installs it for you (it also shows up in the CPZ
+  menu as a standalone app)
 - **Files**: upload and download files to and from the CPZ
 - **Device**: battery, CPU, memory, storage, Wi-Fi networks, live logs, reboot and power off
 - **9 languages** (English, Português PT/BR, Español, Français, Deutsch, Italiano, 中文, 日本語),
@@ -30,6 +34,9 @@ Everything stays on your local network and access needs the pairing code shown i
   BlackLight uses the system's normal `sudo` and, if it asks for a password, the browser
   asks you for it. The password is kept **in memory for 10 minutes** and never written to disk.
   The package adds no sudoers rules.
+- The **terminal** gives full access to the CPZ as that same user, to anyone who has the pairing
+  code. For that reason it is disabled by default; turn it on in *More > Terminal* (and off again
+  there, which also closes the open sessions).
 - The remote keyboard writes key events straight into the CPZ keyboard device, so it
   works in every app, with or without a text box.
 
@@ -49,10 +56,11 @@ Depends on `python3 (>= 3.11)` and `python3-pil` (only for the QR screen on the 
 
 ## Project layout
 - `cpzd/` — server on the CPZ (`cpzd.py`, `httpd.py`), root helper (`cpzd-helper`), LCD pairing screen
-- `web/` — the web app (plain ES modules, no build step), served by `cpzd`
+- `web/` — the web app (plain ES modules, no build step), served by `cpzd`; `web/vendor/` holds xterm.js (MIT) for the terminal
 - `packaging/` — `build-deb.sh`, systemd unit, maintainer scripts, store icon
 - `screenshots/` — store screenshots (320×170); `tools/make_store_shots.py` builds them
 - `app-builder.json` — store listing
+- `CHANGELOG.md` — what changed in each version
 
 ## Develop without a CPZ
 ```bash
@@ -76,6 +84,7 @@ A star on GitHub, bug reports and translations help just as much.
 
 ## Credits
 - QR codes: [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library) by Project Nayuki (MIT), in `cpzd/qrcodegen.py`
+- Terminal: [xterm.js](https://github.com/xtermjs/xterm.js) by the xterm.js authors (MIT), in `web/vendor/`
 - Chat: [URC](https://github.com/rwr0N1N/urc-cpz), by rwr0n1n
 
 ## License

@@ -1,7 +1,7 @@
 import { t } from '../i18n.js';
 import { h, ic, clear, toast } from '../util.js';
 import { S } from '../state.js';
-import { fromKeyboardEvent, press } from '../keys.js';
+import { fromKeyboardEvent, press, textToSteps } from '../keys.js';
 import { cpzKeyboard } from '../vkeyboard.js';
 import { Upscaler, qualitySeg } from '../upscale.js';
 import { on, emit } from '../state.js';
@@ -78,6 +78,7 @@ export function render(root, { layout }) {
   const downs = new Map();
   const onKeyDown = (e) => {
     if (!capture || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyV') return;   // deixa o 'paste' tratar (escreve o texto no CPZ)
     e.preventDefault();
     if (e.repeat) return;
     const m = fromKeyboardEvent(e);
@@ -108,6 +109,84 @@ export function render(root, { layout }) {
   document.addEventListener('keyup', onKeyUp, true);
   addEventListener('blur', releaseAll);
 
+  const seg = (items, cur, on) => h('div', { class: 'seg' }, items.map(([v, l]) => h('button', {
+    class: cur === v ? 'on' : '', onclick: (e) => { e.currentTarget.parentNode.querySelectorAll('button').forEach((b) => b.classList.remove('on')); e.currentTarget.classList.add('on'); on(v); },
+  }, l)));
+
+  // ── colar texto: o BlackLight escreve-o no CPZ, tecla a tecla ──
+  const SPEEDS = { slow: [0.045, 0.04], normal: [0.025, 0.02], fast: [0.014, 0.008] };
+  let speed = SPEEDS[localStorage.getItem('cpz.type.speed')] ? localStorage.getItem('cpz.type.speed') : 'normal';
+  let typing = false, enterEnd = localStorage.getItem('cpz.type.enter') === '1';
+  const area = h('textarea', { class: 'type-area mono', rows: 5, spellcheck: false, autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off',
+    placeholder: t('Cola aqui o texto a escrever no CPZ'), 'aria-label': t('Texto a escrever no CPZ') });
+  const typeInfo = h('p', { class: 'muted small type-info' }, t('Põe o cursor no sítio certo do CPZ (por exemplo, no terminal) antes de escrever.'));
+  const bar = h('div', { class: 'type-bar' }, h('i'));
+  const goBtn = h('button', { class: 'btn primary', onclick: () => typeText(area.value, enterEnd) }, ic('keyboard', 17), t('Escrever no CPZ'));
+  const stopBtn = h('button', { class: 'btn danger', hidden: true, onclick: () => S.api.call('input.cancel').catch(() => {}) }, t('Parar'));
+  const clearBtn = h('button', { class: 'btn ghost', onclick: () => { area.value = ''; area.focus(); } }, t('Limpar'));
+  const pasteBtn = h('button', { class: 'btn', hidden: !navigator.clipboard?.readText, onclick: async () => {
+    try { area.value = await navigator.clipboard.readText(); } catch { toast(t('O browser não deixou ler a área de transferência. Toca e mantém no campo para colar.'), 'error', 5000); }
+  } }, t('Colar'));
+  const enterChk = h('input', { type: 'checkbox', checked: enterEnd, onchange: (e) => { enterEnd = e.target.checked; localStorage.setItem('cpz.type.enter', enterEnd ? '1' : '0'); } });
+  const panel = h('div', { class: 'type-panel', hidden: true },
+    area,
+    h('div', { class: 'type-opts' },
+      seg([['slow', t('Lento')], ['normal', t('Normal')], ['fast', t('Rápido')]], speed, (v) => { speed = v; localStorage.setItem('cpz.type.speed', v); }),
+      h('label', { class: 'type-chk' }, enterChk, t('Enter no fim'))),
+    h('div', { class: 'type-opts' }, goBtn, stopBtn, pasteBtn, clearBtn),
+    bar, typeInfo);
+  const pasteToggle = h('button', { class: 'btn', title: t('Colar texto no CPZ'), onclick: () => {
+    panel.hidden = !panel.hidden; pasteToggle.classList.toggle('on', !panel.hidden);
+    if (!panel.hidden) area.focus();
+    fit();
+  } }, ic('terminal', 17), mobile ? '' : t('Colar texto'));
+
+  function setTyping(v) {
+    typing = v;
+    goBtn.disabled = v;
+    stopBtn.hidden = !v;
+    bar.classList.toggle('on', v);
+    if (!v) bar.firstChild.style.width = '0%';
+  }
+  async function typeText(text, withEnter = false) {
+    if (typing) return;
+    if (withEnter && !text.endsWith('\n')) text += '\n';
+    const { steps, skipped, stripped } = textToSteps(text);
+    if (!steps.length) { toast(t('Não há nada para escrever.'), 'error'); return; }
+    const [hold, gap] = SPEEDS[speed];
+    const secs = Math.ceil(steps.length * (hold + gap + 0.004));
+    typeInfo.textContent = t('A escrever {n} caracteres (cerca de {s} s)…', { n: steps.length, s: secs });
+    setTyping(true);
+    try {
+      await S.api.call('input.type', { steps, hold, gap });
+    } catch (e) { setTyping(false); toast(e.message, 'error', 6000); typeInfo.textContent = e.message; return; }
+    const notes = [];
+    if (skipped.size) notes.push(t('Sem tecla no CPZ (ignorados): {list}', { list: [...skipped].map(([c, n]) => (n > 1 ? `${c}×${n}` : c)).join(' ') }));
+    if (stripped) notes.push(t('Acentos removidos: {n}.', { n: stripped }));
+    typeInfo.dataset.notes = notes.join(' ');
+  }
+  const offTP = S.api.on('type.progress', (p) => { bar.firstChild.style.width = `${Math.round((p.done / p.total) * 100)}%`; });
+  const offTD = S.api.on('type.done', (p) => {
+    setTyping(false);
+    const notes = typeInfo.dataset.notes || '';
+    typeInfo.textContent = `${t('Escrito no CPZ ({n} caracteres).', { n: p.done })} ${notes}`.trim();
+    toast(t('Escrito no CPZ ({n} caracteres).', { n: p.done }), 'ok');
+  });
+  const offTS = S.api.on('type.stopped', (p) => {
+    setTyping(false);
+    typeInfo.textContent = t('Parado ({done} de {total}).', { done: p.done, total: p.total });
+  });
+  const offTE = S.api.on('type.error', (p) => { setTyping(false); typeInfo.textContent = p.msg; toast(p.msg, 'error', 6000); });
+  // Ctrl+V com o teclado do PC ligado: escreve o texto da área de transferência no CPZ
+  const onPaste = (e) => {
+    if (!capture || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const txt = e.clipboardData?.getData('text');
+    if (!txt) return;
+    e.preventDefault();
+    typeText(txt);
+  };
+  document.addEventListener('paste', onPaste, true);
+
   function shot() {
     const raw = document.createElement('canvas');
     raw.width = W; raw.height = H;
@@ -119,10 +198,6 @@ export function render(root, { layout }) {
       toast(t('Screenshot guardado (320×170, pronto para a loja)'), 'ok');
     }, 'image/png');
   }
-
-  const seg = (items, cur, on) => h('div', { class: 'seg' }, items.map(([v, l]) => h('button', {
-    class: cur === v ? 'on' : '', onclick: (e) => { e.currentTarget.parentNode.querySelectorAll('button').forEach((b) => b.classList.remove('on')); e.currentTarget.classList.add('on'); on(v); },
-  }, l)));
 
   const quality = qualitySeg();
 
@@ -174,6 +249,7 @@ export function render(root, { layout }) {
     stage,
     h('div', { class: 'screen-tools' },
       mobile ? null : kbBtn,
+      pasteToggle,
       h('button', { class: 'btn', onclick: shot }, ic('camera', 17), mobile ? '' : t('Screenshot')),
       mobile ? null : seg([[0, t('Ajustar')], [2, '2×'], [3, '3×'], [4, '4×']], scale, (v) => { scale = v; fit(); }),
       quality,
@@ -184,6 +260,7 @@ export function render(root, { layout }) {
       h('span', { class: 'spacer' }),
       mobile ? null : stats,
       mobile ? null : vkBtn),
+    panel,
     kbWrap));
   requestAnimationFrame(fit);
   addEventListener('resize', fit);
@@ -197,6 +274,9 @@ export function render(root, { layout }) {
     removeEventListener('blur', releaseAll);
     document.removeEventListener('keydown', onKeyDown, true);
     document.removeEventListener('keyup', onKeyUp, true);
+    document.removeEventListener('paste', onPaste, true);
+    offTP(); offTD(); offTE(); offTS();
+    if (typing) S.api.call('input.cancel').catch(() => {});
     S.api.drop('screen.start', 'screen.stop');
   };
 }

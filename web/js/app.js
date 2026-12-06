@@ -12,9 +12,10 @@ import * as installed from './views/installed.js';
 import * as screen from './views/screen.js';
 import * as files from './views/files.js';
 import * as logs from './views/logs.js';
+import * as terminal from './views/terminal.js';
 import * as device from './views/device.js';
 
-window.CPZ_VERSION = '0.5.0';
+window.CPZ_VERSION = '0.5.3';
 
 const NAV = [
   { id: 'home', label: t('Início'), icon: 'home', view: home },
@@ -22,7 +23,8 @@ const NAV = [
   { id: 'installed', label: t('Instaladas'), icon: 'installed', view: installed },
   { id: 'screen', label: t('Ecrã'), icon: 'screen', view: screen },
   { id: 'files', label: t('Ficheiros'), icon: 'folder', view: files },
-  { id: 'logs', label: 'Logs', icon: 'terminal', view: logs },
+  { id: 'terminal', label: t('Terminal'), icon: 'terminal', view: terminal },
+  { id: 'logs', label: 'Logs', icon: 'file', view: logs },
   { id: 'device', label: t('Dispositivo'), icon: 'device', view: device },
 ];
 const MOBILE_TABS = ['home', 'store', 'installed', 'screen', 'more'];
@@ -80,7 +82,7 @@ function mobileTabs() {
   const chat = visibleExtensions().find((e) => e.id === 'chat');
   return chat ? ['home', 'store', 'chat', 'screen', 'more'] : MOBILE_TABS;
 }
-const MORE_PAGE = () => (mobileTabs().includes('installed') ? ['files', 'logs', 'device'] : ['installed', 'files', 'logs', 'device']);
+const MORE_PAGE = () => (mobileTabs().includes('installed') ? ['files', 'terminal', 'logs', 'device'] : ['installed', 'files', 'terminal', 'logs', 'device']);
 function navDef(id) {
   return VIEWS[id] || extById(id) || { id: 'more', label: t('Mais'), icon: 'more' };
 }
@@ -177,10 +179,12 @@ const more = {
       h('div', { class: 'page-head' }, h('h1', null, t('Mais'))),
       h('div', { class: 'more-list' }, MORE_PAGE().map((id) => {
         const n = VIEWS[id];
-        const sub = { installed: t('Apps no CPZ e atualizações'), files: t('Enviar e descarregar ficheiros'), logs: t('Mensagens do sistema em direto'), device: t('Wi-Fi, energia e aparência') }[id];
+        const sub = { installed: t('Apps no CPZ e atualizações'), files: t('Enviar e descarregar ficheiros'), terminal: t('Comandos no CPZ, com resultado que podes copiar'), logs: t('Mensagens do sistema em direto'), device: t('Wi-Fi, energia e aparência') }[id];
         return h('a', { class: 'more-item', href: `#/${id}` }, h('span', { class: 'more-ic' }, ic(n.icon, 20)),
           h('span', null, h('strong', null, n.label), h('small', { class: 'muted' }, sub)), ic('right', 18));
-      }), h('a', { class: 'more-item', href: 'https://ko-fi.com/rwr0n1n', target: '_blank', rel: 'noopener' }, h('span', { class: 'more-ic more-ic-heart' }, ic('heart', 20)),
+      }), h('button', { class: 'more-item', onclick: () => import('./bugreport.js').then((m) => m.openBugReport()) }, h('span', { class: 'more-ic' }, ic('bug', 20)),
+        h('span', null, h('strong', null, t('Reportar um problema')), h('small', { class: 'muted' }, t('Vai para a lista de correções'))), ic('right', 18)),
+      h('a', { class: 'more-item', href: 'https://ko-fi.com/rwr0n1n', target: '_blank', rel: 'noopener' }, h('span', { class: 'more-ic more-ic-heart' }, ic('heart', 20)),
         h('span', null, h('strong', null, t('Apoiar o projeto')), h('small', { class: 'muted' }, t('Pagar-me um café no Ko-fi'))), ic('link', 18)))));
   },
 };

@@ -1,13 +1,24 @@
 // Aba Chat — extensão do URC (Universal Relay Chat), estilo Discord.
 // Usa a mesma identidade (nick e hw_id) do URC instalado no CPZ.
 import { t } from '../i18n.js';
-import { h, ic, clear, toast } from '../util.js';
+import { h, ic, clear, toast, dialog } from '../util.js';
 import { S, on, emit } from '../state.js';
 import { appIcon, actionButton, bezel } from '../components.js';
 import { chatState as C, ping } from '../extensions.js';
 import { hueFor } from '../catalog.js';
 
 const POLL_MS = 2000;
+
+// Comandos do chat. O servidor só conhece /msg, /profile, /kick, /unban e /unkick;
+// /r e /clear são tratados aqui. Trocar de sala, ver quem está online, mudar de nick e a ajuda
+// têm botões na interface, por isso não são comandos.
+const COMMANDS = [
+  ['/msg', 'nick text', 'Mensagem privada'],
+  ['/r', '[text]', 'Responde à última mensagem privada'],
+  ['/profile', 'nick', 'Ver o perfil de alguém'],
+  ['/clear', '', 'Limpa as mensagens desta sala (só neste ecrã)'],
+];
+const SERVER_CMDS = new Set(['/msg', '/profile', '/perfil', '/kick', '/unban', '/unkick']);
 const ROOMS_MS = 15000;
 
 export function render(root, { layout }) {
@@ -112,10 +123,13 @@ export function render(root, { layout }) {
         const n = C.unread[r] || 0;
         roomList.append(h('button', { class: `chat-room ${r === C.room ? 'on' : ''} ${n ? 'has-unread' : ''}`, onclick: () => switchRoom(r) },
           h('span', { class: 'hash' }, '#'), h('span', { class: 'chat-room-name' }, r),
-          counts[r] != null && !mobile ? h('span', { class: 'chat-online', title: t('Online') }, h('i'), counts[r]) : null,
+          counts[r] != null ? h('span', { class: 'chat-online', title: t('Online') }, h('i'), counts[r]) : null,
           n ? h('span', { class: 'nav-badge' }, n > 99 ? '99+' : n) : null));
       }
-      if (!mobile) {
+      if (mobile) {
+        roomList.append(h('button', { class: 'chat-room chat-nick-m', title: t('Mudar de nick'), 'aria-label': t('Mudar de nick'), onclick: () => nickForm() },
+          ic('pencil', 14), h('span', { class: 'chat-room-name' }, C.nick)));
+      } else {
         roomList.append(h('div', { class: 'chat-me' },
           avatar(C.nick, 32),
           h('div', null, h('strong', null, C.nick), h('span', { class: 'muted small' }, t('Online'))),
@@ -240,11 +254,73 @@ export function render(root, { layout }) {
       if (alive) { paintRooms(); paintTitle(); emit('chat-unread'); }
     }
 
+    // linha local (só neste ecrã): respostas a comandos
+    let localId = 0;
+    function local(text) {
+      const now = new Date();
+      const m = { id: `L${++localId}`, user: 'BlackLight', msg: text, msg_type: '1', time: now.toTimeString().slice(0, 8) };
+      (C.msgs[C.room] = C.msgs[C.room] || []).push(m);
+      stick = true;
+      appendMessages([m]);
+    }
+
+    function lastPm() {
+      const all = Object.values(C.msgs).flat()
+        .filter((x) => String(x.msg_type) === '2' && !String(x.user).startsWith('To ') && x.user !== C.nick)
+        .sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+      return all.length ? all[all.length - 1].user : '';
+    }
+
+    async function showHelp() {
+      const rows = COMMANDS.map(([c, a, d]) => h('div', { class: 'help-row' },
+        h('code', null, a ? `${c} ${a}` : c), h('span', { class: 'muted' }, t(d))));
+      await dialog({
+        title: t('Comandos do chat'),
+        body: h('div', { class: 'help-cmds' }, ...rows, h('p', { class: 'muted small help-tip' }, t('Para enviar uma mensagem que comece por /, escreve // no início.'))),
+        actions: [{ label: t('Fechar'), kind: 'primary', value: true }],
+      });
+      input.focus();
+    }
+
+    async function sendRaw(text) {
+      sendBtn.disabled = true;
+      try {
+        await S.api.call('urc.send', { room: C.room, msg: text });
+        stick = true;
+        await poll();
+        return true;
+      } catch (e) {
+        toast(t('Não foi possível enviar: {msg}', { msg: e.message }), 'error');
+        return false;
+      } finally { sendBtn.disabled = false; input.focus(); }
+    }
+
+    async function command(text) {
+      const cmd = text.split(/\s+/)[0].toLowerCase();
+      const arg = text.slice(cmd.length).trim();
+      if (cmd === '/help' || cmd === '/?') return showHelp();   // só por hábito; o botão / faz o mesmo
+      if (cmd === '/clear') { C.msgs[C.room] = []; paintMessages(); local(t('Mensagens limpas (só neste ecrã).')); return; }
+      if (cmd === '/r') {
+        const to = lastPm();
+        if (!to) { local(t('Ainda não recebeste nenhuma mensagem privada.')); return; }
+        if (!arg) { input.value = `/msg ${to} `; input.focus(); autosize(); return; }
+        await sendRaw(`/msg ${to} ${arg}`);
+        return;
+      }
+      if (cmd === '/msg' && !/^\S+\s+\S/.test(arg)) { local(t('Uso: /msg nick texto')); return; }
+      if ((cmd === '/profile' || cmd === '/perfil') && !arg) { local(t('Uso: /profile nick')); return; }
+      if (SERVER_CMDS.has(cmd)) { await sendRaw(text); return; }
+      local(t('Comando desconhecido: {cmd}. Toca em / para ver os comandos.', { cmd }));
+    }
+
     async function send() {
-      const text = input.value.trim();
+      let text = input.value.trim();
       if (!text) return;
       input.value = '';
       autosize();
+      paintCmdMenu();
+      if (text.startsWith('//')) text = text.slice(1);          // "//" no início = mensagem que começa por "/"
+      else if (text.startsWith('/')) { await command(text); return; }
       sendBtn.disabled = true;
       try {
         await S.api.call('urc.send', { room: C.room, msg: text });
@@ -256,12 +332,26 @@ export function render(root, { layout }) {
       } finally { sendBtn.disabled = false; input.focus(); }
     }
 
+    // sugestões enquanto se escreve "/..."
+    const cmdMenu = h('div', { class: 'chat-cmds', hidden: true, role: 'listbox' });
+    function paintCmdMenu() {
+      const v = input.value.toLowerCase();
+      const items = /^\/\S*$/.test(v) && !v.startsWith('//') ? COMMANDS.filter((c) => c[0].startsWith(v)) : [];
+      cmdMenu.hidden = !items.length;
+      if (!items.length) return;
+      clear(cmdMenu).append(...items.map(([c, a, d]) => h('button', {
+        class: 'chat-cmd', type: 'button', onmousedown: (e) => e.preventDefault(),
+        onclick: () => { input.value = a ? `${c} ` : c; input.focus(); autosize(); paintCmdMenu(); },
+      }, h('code', null, a ? `${c} ${a}` : c), h('span', { class: 'muted small' }, t(d)))));
+    }
+
     function autosize() {
       input.style.height = 'auto';
       input.style.height = `${Math.min(140, input.scrollHeight)}px`;
     }
-    input.addEventListener('input', autosize);
+    input.addEventListener('input', () => { autosize(); paintCmdMenu(); });
     input.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' && !cmdMenu.hidden) { e.preventDefault(); cmdMenu.firstChild?.click(); return; }
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
     });
     sendBtn.addEventListener('click', send);
@@ -281,7 +371,10 @@ export function render(root, { layout }) {
       h('section', { class: 'chat-main' },
         h('header', { class: 'chat-head' }, title),
         h('div', { class: 'chat-scroll' }, list, newPill),
-        h('div', { class: 'chat-compose' }, input, sendBtn),
+        h('div', { class: 'chat-compose-wrap' }, cmdMenu,
+          h('div', { class: 'chat-compose' }, input,
+            h('button', { class: 'btn ghost icon-btn chat-cmd-btn', type: 'button', title: t('Comandos'), 'aria-label': t('Comandos'), onclick: showHelp }, '/'),
+            sendBtn)),
         mobile ? null : h('p', { class: 'chat-hint muted small' }, t('Enter envia · Shift+Enter muda de linha · /msg nick texto para mensagens privadas')))));
     paintRooms(); paintTitle();
     C.msgs[C.room] = C.msgs[C.room] || [];

@@ -6,15 +6,35 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 PKG_RE='^[a-z0-9][a-z0-9+.-]{0,80}$'
 
+# Espera (até 3 min) que outro gestor de pacotes largue o bloqueio do dpkg, em vez de falhar logo.
+# Quem costuma ter o bloqueio: atualizações automáticas, outro apt/dpkg, uma instalação anterior a meio.
+LOCKFILE="${CPZD_LOCKFILE:-/var/lib/dpkg/lock-frontend}"
+LOCK_WAIT="${CPZD_LOCK_WAIT:-180}"
+wait_pkg_lock() {
+    local waited=0
+    # apt/dpkg bloqueiam com fcntl (lockf), que o comando flock(1) não vê: testar com o mesmo mecanismo
+    while ! python3 -c 'import fcntl,sys; f=open(sys.argv[1],"a+"); fcntl.lockf(f, fcntl.LOCK_EX|fcntl.LOCK_NB)' "$LOCKFILE" 2>/dev/null; do
+        if (( waited >= LOCK_WAIT )); then
+            local who
+            who="$(pgrep -a -x -f '(^|/)(apt|apt-get|dpkg|aptitude|unattended-upgr.*|packagekitd|cpzd-helper)( |$)' 2>/dev/null | awk '{print $2}' | sort -u | tr '\n' ' ')"
+            echo "O gestor de pacotes está ocupado (${who:-outro processo}). Espera uns minutos ou corre: sudo dpkg --configure -a" >&2
+            exit 75
+        fi
+        (( waited == 0 )) && echo "À espera que outro gestor de pacotes termine…" >&2
+        sleep 3; waited=$(( waited + 3 ))
+    done
+}
+
 case "${1:-}" in
     install)
         f="$(realpath -e "${2:-}")"
         [[ "$f" == /var/tmp/cpzd/*.deb ]] || { echo "ficheiro fora de /var/tmp/cpzd" >&2; exit 2; }
+        wait_pkg_lock
         # Corre o apt numa unidade própria: se o pacote reiniciar o BlackLight
         # (atualização dele próprio), a instalação não é interrompida.
         systemd-run --quiet --wait --pipe --collect --unit="blacklight-apt-$$" \
             --setenv=DEBIAN_FRONTEND=noninteractive \
-            apt-get install -y --no-install-recommends "$f"
+            apt-get -o DPkg::Lock::Timeout=120 install -y --no-install-recommends "$f"
         ;;
     remove)
         p="${2:-}"
@@ -23,8 +43,9 @@ case "${1:-}" in
         if [[ "$section" != "APPLaunch" ]] && ! dpkg -L "$p" 2>/dev/null | grep -q '^/usr/share/APPLaunch/'; then
             echo "só posso remover apps do APPLaunch" >&2; exit 3
         fi
+        wait_pkg_lock
         systemd-run --quiet --wait --pipe --collect --unit="blacklight-apt-$$" \
-            --setenv=DEBIAN_FRONTEND=noninteractive apt-get remove -y "$p"
+            --setenv=DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=120 remove -y "$p"
         ;;
     check)
         exit 0
@@ -36,17 +57,32 @@ case "${1:-}" in
         systemctl poweroff
         ;;
     wifi-connect)
+        # A palavra-passe da rede vem num ficheiro temporário (0600) e não na
+        # linha de comandos, para não ficar registada no journal pelo sudo.
         ssid="${2:-}"
-        pass="${3:-}"
+        pass=""
         [[ -n "$ssid" ]] || { echo "falta o nome da rede" >&2; exit 2; }
+        if [[ -n "${3:-}" ]]; then
+            f="$(realpath -e "$3")"
+            [[ "$f" == /var/tmp/cpzd/wifi-* ]] || { echo "ficheiro inválido" >&2; exit 2; }
+            pass="$(cat "$f")"
+            rm -f -- "$f"
+        fi
         if [[ -n "$pass" ]]; then
             nmcli dev wifi connect "$ssid" password "$pass"
         else
             nmcli dev wifi connect "$ssid"
         fi
         ;;
+    repair)
+        # Termina instalações interrompidas e corrige dependências partidas
+        wait_pkg_lock
+        systemd-run --quiet --wait --pipe --collect --unit="blacklight-repair-$$" \
+            --setenv=DEBIAN_FRONTEND=noninteractive \
+            sh -c 'dpkg --configure -a && apt-get -o DPkg::Lock::Timeout=120 -f install -y'
+        ;;
     *)
-        echo "uso: cpzd-helper {check|install|remove|reboot|poweroff|wifi-connect}" >&2
+        echo "uso: cpzd-helper {check|install|remove|reboot|poweroff|wifi-connect|repair}" >&2
         exit 64
         ;;
 esac

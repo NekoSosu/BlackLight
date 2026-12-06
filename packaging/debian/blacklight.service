@@ -10,6 +10,8 @@ SupplementaryGroups=input video systemd-journal
 Environment=PYTHONUNBUFFERED=1
 ExecStart=/usr/bin/python3 /usr/share/APPLaunch/apps/blacklight/cpzd/cpzd.py
 Restart=on-failure
+TimeoutStopSec=8
+KillMode=mixed
 RestartSec=3
 Nice=5
 
