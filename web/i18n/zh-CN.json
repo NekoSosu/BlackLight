@@ -441,5 +441,9 @@
  "Vai instalar na mesma, mas as funções que dependem da câmara não vão funcionar.": "仍可安装，但依赖摄像头的功能将无法使用。",
  "{name} precisa de câmara": "{name} 需要摄像头",
  "Instalar mesmo assim": "仍然安装",
- "este CPZ não tem câmara": "此 CPZ 没有摄像头"
+ "este CPZ não tem câmara": "此 CPZ 没有摄像头",
+ "Som": "声音",
+ "Tamanho do ecrã": "屏幕大小",
+ "Qualidade da imagem": "图像质量",
+ "O pacote é desinstalado do CPZ (apt remove).": "该软件包将从 CPZ 卸载（apt remove）。"
 }

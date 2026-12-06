@@ -5,6 +5,9 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 PKG_RE='^[a-z0-9][a-z0-9+.-]{0,80}$'
+# Pacotes instalados pelo BlackLight a partir de um .deb local. Ficheiro de root: só o helper escreve nele,
+# por isso é a prova de que o BlackLight pode (e só ele) desinstalar esses pacotes.
+LOCAL_LIST="${CPZD_LOCAL_LIST:-/var/lib/blacklight/local-installed}"
 
 # Espera (até 3 min) que outro gestor de pacotes largue o bloqueio do dpkg, em vez de falhar logo.
 # Quem costuma ter o bloqueio: atualizações automáticas, outro apt/dpkg, uma instalação anterior a meio.
@@ -35,17 +38,38 @@ case "${1:-}" in
         systemd-run --quiet --wait --pipe --collect --unit="blacklight-apt-$$" \
             --setenv=DEBIAN_FRONTEND=noninteractive \
             apt-get -o DPkg::Lock::Timeout=120 install -y --no-install-recommends "$f"
+        name="$(dpkg-deb --field "$f" Package 2>/dev/null || true)"
+        if [[ "$name" =~ $PKG_RE ]]; then
+            mkdir -p "$(dirname "$LOCAL_LIST")"
+            touch "$LOCAL_LIST"; chmod 644 "$LOCAL_LIST"
+            grep -qx -- "$name" "$LOCAL_LIST" || echo "$name" >> "$LOCAL_LIST"
+        fi
         ;;
     remove)
         p="${2:-}"
         [[ "$p" =~ $PKG_RE ]] || { echo "nome de pacote inválido" >&2; exit 2; }
         section="$(dpkg-query -W -f='${Section}' "$p" 2>/dev/null || true)"
-        if [[ "$section" != "APPLaunch" ]] && ! dpkg -L "$p" 2>/dev/null | grep -q '^/usr/share/APPLaunch/'; then
-            echo "só posso remover apps do APPLaunch" >&2; exit 3
+        [[ "$p" != "blacklight" ]] || { echo "o BlackLight não se remove a si próprio" >&2; exit 3; }
+        local_ok=0
+        [[ -f "$LOCAL_LIST" ]] && grep -qx -- "$p" "$LOCAL_LIST" && local_ok=1
+        if [[ "$section" != "APPLaunch" ]] && ! dpkg -L "$p" 2>/dev/null | grep -q '^/usr/share/APPLaunch/' && (( local_ok == 0 )); then
+            echo "só posso remover apps do APPLaunch ou pacotes instalados pelo BlackLight" >&2; exit 3
+        fi
+        if [[ "$(dpkg-query -W -f='${Essential}' "$p" 2>/dev/null || true)" == "yes" ]]; then
+            echo "pacote essencial do sistema" >&2; exit 3
+        fi
+        # Um pacote instalado de fora só sai se não arrastar mais nada consigo.
+        if (( local_ok == 1 )) && [[ "$section" != "APPLaunch" ]]; then
+            others="$(apt-get -s remove "$p" 2>/dev/null | awk '/^Remv /{print $2}' | grep -vx -- "$p" || true)"
+            [[ -z "$others" ]] || { echo "remover isto arrastava outros pacotes: $(echo $others)" >&2; exit 4; }
         fi
         wait_pkg_lock
         systemd-run --quiet --wait --pipe --collect --unit="blacklight-apt-$$" \
             --setenv=DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=120 remove -y "$p"
+        if [[ -f "$LOCAL_LIST" ]]; then
+            grep -vxF -- "$p" "$LOCAL_LIST" > "$LOCAL_LIST.tmp" || true
+            cat "$LOCAL_LIST.tmp" > "$LOCAL_LIST"; rm -f "$LOCAL_LIST.tmp"
+        fi
         ;;
     check)
         exit 0

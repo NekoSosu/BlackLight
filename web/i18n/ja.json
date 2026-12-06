@@ -441,5 +441,9 @@
  "Vai instalar na mesma, mas as funções que dependem da câmara não vão funcionar.": "インストールはできますが、カメラが必要な機能は動作しません。",
  "{name} precisa de câmara": "{name} にはカメラが必要です",
  "Instalar mesmo assim": "それでもインストール",
- "este CPZ não tem câmara": "この CPZ にはカメラがありません"
+ "este CPZ não tem câmara": "この CPZ にはカメラがありません",
+ "Som": "音声",
+ "Tamanho do ecrã": "画面サイズ",
+ "Qualidade da imagem": "画質",
+ "O pacote é desinstalado do CPZ (apt remove).": "パッケージは CPZ からアンインストールされます（apt remove）。"
 }

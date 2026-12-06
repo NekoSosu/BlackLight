@@ -2,11 +2,16 @@
 
 ## 0.6.0
 
+### Changed
+- **Remote screen redesign:** screen and CPZ keyboard now sit together in one panel, with a single slim toolbar on top. Size and quality are one-tap buttons that change their label in place, and the frame rate is fixed at 30 fps (the 5/15/30 selector is gone).
+
 ### New
 - **Install a .deb from your phone or PC** (Installed tab > Install .deb): the file is uploaded, checked with `dpkg-deb` (valid package, arm64 or all), and BlackLight shows its name, version, size and author before you confirm. It then installs through the same sudo step as store apps. Files are removed after install, or after one hour if you cancel. Packages that aren't menu apps show up in the Installed tab as "System package".
 - **Screen recording** (Screen tab > Record): records the live screen in the browser as video (3x, sharp pixels, up to 10 minutes), with the CPZ sound if you turned it on.
 - **Camera warning**: installing a store app that needs a camera on a CPZ with none now asks first ("Install anyway"), and the app page marks the camera as unavailable.
 - **Choose where to save**: screenshots and recordings can go to this device, to the CPZ (`BlackLight` folder, visible in Files) or both. BlackLight asks each time unless you tick "Remember my choice" ("Change destination" appears after saving).
+- **Uninstall .deb packages installed from BlackLight.** The trash button now also appears for packages you installed through *Install .deb*. The root helper keeps its own list of those packages (`/var/lib/blacklight/local-installed`), refuses essential packages and BlackLight itself, and refuses removals that would drag other packages along.
+- **Visible progress for installs and removals.** A status pill at the top of the Installed list says what is being installed or removed (with a spinner), the trash button of that app greys out, the other action buttons are disabled while a job runs, and repeated clicks are ignored.
 
 ## 0.5.4
 

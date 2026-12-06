@@ -653,18 +653,23 @@ class Apps:
                 if first:
                     self.dev_installed[first] = "0.0.1-old"
             return [{"package": p, "version": v, "name": self.reg.by_pkg.get(p, {}).get("title", p), "size": 1200,
-                     "system": p in self.dev_system}
+                     "system": p in self.dev_system, "removable": True}
                     for p, v in self.dev_installed.items()]
         code, out, _ = await run("dpkg-query", "-W", "-f",
                                  "${Package}\t${Version}\t${Section}\t${Installed-Size}\t${db:Status-Abbrev}\n")
         mine = self._local_pkgs()
+        try:
+            rootlist = set(Path("/var/lib/blacklight/local-installed").read_text().split())
+        except OSError:
+            rootlist = set()
         res = []
         for line in out.splitlines():
             p = line.split("\t")
             if len(p) >= 5 and p[4].startswith("ii") and (p[2] == "APPLaunch" or p[0] in self.reg.by_pkg or p[0] in mine):
                 res.append({"package": p[0], "version": p[1], "name": self._desktop_name(p[0]),
                             "size": int(p[3]) if p[3].isdigit() else 0,
-                            "system": p[2] != "APPLaunch" and p[0] not in self.reg.by_pkg})
+                            "system": p[2] != "APPLaunch" and p[0] not in self.reg.by_pkg,
+                            "removable": p[0] != "blacklight" and (p[2] == "APPLaunch" or p[0] in self.reg.by_pkg or p[0] in rootlist)})
         return res
 
     @staticmethod

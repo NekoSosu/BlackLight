@@ -1,6 +1,6 @@
 // Service worker: app shell em cache, catálogo "rede primeiro", imagens da loja em cache.
 // Só corre em contexto seguro (HTTPS ou localhost).
-const VERSION = 'blacklight-0.6.0-r7';
+const VERSION = 'blacklight-0.6.0-r16';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/desktop.css', 'css/mobile.css',
   'js/app.js', 'js/api.js', 'js/state.js', 'js/util.js', 'js/icons.js', 'js/catalog.js', 'js/components.js',

@@ -38,7 +38,7 @@ export function actionButton(app, { big = false } = {}) {
   return el;
 }
 
-const STAGES = { queued: t('Em fila'), download: t('A descarregar'), verify: t('A verificar'), install: t('A instalar'), remove: t('A remover') };
+export const STAGES = { queued: t('Em fila'), download: t('A descarregar'), verify: t('A verificar'), install: t('A instalar'), remove: t('A remover') };
 
 function paintAction(el) {
   const pkg = el.dataset.pkg;

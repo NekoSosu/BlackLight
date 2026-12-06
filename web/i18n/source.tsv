@@ -444,3 +444,7 @@ Vai instalar na mesma, mas as funções que dependem da câmara não vão funcio
 {name} precisa de câmara	{name} needs a camera	{name} necesita cámara	{name} a besoin d'une caméra	{name} braucht eine Kamera	{name} richiede una fotocamera	{name} 需要摄像头	{name} にはカメラが必要です
 Instalar mesmo assim	Install anyway	Instalar de todos modos	Installer quand même	Trotzdem installieren	Installa comunque	仍然安装	それでもインストール
 este CPZ não tem câmara	this CPZ has no camera	este CPZ no tiene cámara	ce CPZ n'a pas de caméra	dieser CPZ hat keine Kamera	questo CPZ non ha fotocamera	此 CPZ 没有摄像头	この CPZ にはカメラがありません
+Som	Sound	Sonido	Son	Ton	Audio	声音	音声
+Tamanho do ecrã	Screen size	Tamaño de pantalla	Taille de l’écran	Bildschirmgröße	Dimensione schermo	屏幕大小	画面サイズ
+Qualidade da imagem	Image quality	Calidad de imagen	Qualité d’image	Bildqualität	Qualità immagine	图像质量	画質
+O pacote é desinstalado do CPZ (apt remove).	The package is uninstalled from the CPZ (apt remove).	El paquete se desinstala del CPZ (apt remove).	Le paquet est désinstallé du CPZ (apt remove).	Das Paket wird vom CPZ deinstalliert (apt remove).	Il pacchetto viene disinstallato dal CPZ (apt remove).	该软件包将从 CPZ 卸载（apt remove）。	パッケージは CPZ からアンインストールされます（apt remove）。

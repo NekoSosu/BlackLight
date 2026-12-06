@@ -3,7 +3,7 @@ import { h, ic, clear, toast } from '../util.js';
 import { S } from '../state.js';
 import { fromKeyboardEvent, press, textToSteps } from '../keys.js';
 import { cpzKeyboard } from '../vkeyboard.js';
-import { Upscaler, qualitySeg } from '../upscale.js';
+import { Upscaler, QUALITY, getQuality, setQuality } from '../upscale.js';
 import { on, emit } from '../state.js';
 import { player } from '../audio.js';
 import { saveOutput, stamp, videoMime } from '../capture.js';
@@ -14,7 +14,7 @@ export function render(root, { layout }) {
   const up = new Upscaler(canvas);
   let img = new ImageData(320, 170);
   let dirty = false;
-  let W = 320, H = 170, scale = 0, fps = Number(localStorage.getItem('cpz.fps') || 15);
+  let W = 320, H = 170, scale = 0, fps = 30;
   let capture = false, frames = 0, bytes = 0, alive = true;
   let showKb = mobile || localStorage.getItem('cpz.vk') !== '0';
   const stats = h('span', { class: 'mono small muted' }, t('—'));
@@ -25,7 +25,7 @@ export function render(root, { layout }) {
     let s = scale;
     if (!s) {
       const box = stage.getBoundingClientRect();
-      const maxW = Math.max(320, box.width - (mobile ? 24 : 80));
+      const maxW = Math.max(320, box.width - (mobile ? 44 : 80));
       const maxH = mobile ? innerHeight * 0.32 : Math.max(170, innerHeight - (showKb ? 520 : 280));
       s = Math.max(1, Math.min(maxW / W, maxH / H));
     }
@@ -199,7 +199,7 @@ export function render(root, { layout }) {
   const REC_MAX = 600;          // segundos
   let rec = null;
   const recLabel = h('span');
-  const recBtn = h('button', { class: 'btn', title: t('Gravar o ecrã'), onclick: () => (rec ? stopRec() : startRec()) },
+  const recBtn = h('button', { class: 'btn rec-btn', title: t('Gravar o ecrã'), onclick: () => (rec ? stopRec() : startRec()) },
     h('i', { class: 'rec-dot' }), recLabel);
   const paintRec = (secs, saving) => {
     recBtn.classList.toggle('recording', !!rec);
@@ -288,13 +288,22 @@ export function render(root, { layout }) {
     setTimeout(finish, 2500);
   }
 
-  const quality = qualitySeg();
+  // botões que mudam de opção ao clicar (mantêm o tamanho, só muda o texto)
+  const SCALES = [[0, t('Ajustar')], [2, '2×'], [3, '3×'], [4, '4×']];
+  const scaleBtn = h('button', { class: 'btn cycle', title: t('Tamanho do ecrã') }, '');
+  const paintScale = () => { scaleBtn.replaceChildren(ic('grid', 16), (SCALES.find(([v]) => v === scale) || SCALES[0])[1]); };
+  scaleBtn.addEventListener('click', () => { const i = SCALES.findIndex(([v]) => v === scale); scale = SCALES[(i + 1) % SCALES.length][0]; paintScale(); fit(); });
+  paintScale();
+  const qualBtn = h('button', { class: 'btn cycle', title: t('Qualidade da imagem') }, '');
+  const paintQual = () => { qualBtn.replaceChildren(ic('sliders', 16), (QUALITY.find(([v]) => v === getQuality()) || QUALITY[1])[1]); };
+  qualBtn.addEventListener('click', () => { const i = QUALITY.findIndex(([v]) => v === getQuality()); setQuality(QUALITY[(i + 1) % QUALITY.length][0]); });
+  paintQual();
 
   // ── som ──
   const soundBtn = h('button', { class: 'btn' });
   const paintSound = () => {
     soundBtn.classList.toggle('primary', player.on);
-    soundBtn.replaceChildren(ic(player.on ? 'volume' : 'mute', 17), mobile ? '' : (player.on ? t('Som ligado') : t('Ligar som')));
+    soundBtn.replaceChildren(ic(player.on ? 'volume' : 'mute', 17), mobile ? '' : t('Som'));
     soundBox.hidden = !player.on;
   };
   soundBtn.addEventListener('click', async () => {
@@ -323,35 +332,31 @@ export function render(root, { layout }) {
   const soundBox = h('div', { class: 'sound-box' }, vol, muteCpz);
   const offAErr = S.api.on('audio.error', (p) => { toast(t('Som: {msg}', { msg: p.msg }), 'error', 6000); player.stop(); paintSound(); });
   paintSound();
-  const offQ = on('quality', () => up.render());
+  const offQ = on('quality', () => { up.render(); paintQual(); });
   const kb = cpzKeyboard(send);
   const kbWrap = h('div', { class: 'vk-wrap', hidden: !showKb }, kb);
   const vkBtn = h('button', { class: `btn icon-btn ${showKb ? 'on' : ''}`, title: t('Mostrar o teclado do CPZ'), onclick: () => {
     showKb = !showKb; localStorage.setItem('cpz.vk', showKb ? '1' : '0'); kbWrap.hidden = !showKb; vkBtn.classList.toggle('on', showKb); fit();
   } }, ic('grid', 18));
 
+  const actions = h('div', { class: 'screen-tools bar-top' },
+    mobile ? null : kbBtn, pasteToggle,
+    h('button', { class: 'btn', title: t('Screenshot'), onclick: shot }, ic('camera', 17), mobile ? '' : t('Screenshot')),
+    recBtn,
+    h('span', { class: 'spacer' }),
+    mobile ? null : scaleBtn,
+    qualBtn,
+    soundBtn, soundBox,
+    mobile ? null : vkBtn);
+  const parts = () => [actions, stage, panel, kbWrap];
+
   clear(root);
   root.append(h('div', { class: `page screen-page ${mobile ? 'screen-m' : ''}` },
     h('div', { class: 'page-head row' },
       h('div', null, h('h1', null, t('Ecrã remoto')), mobile ? null : h('p', { class: 'muted' }, t('O LCD do CPZ em direto. Usa o teclado do PC ou o teclado do CPZ aqui em baixo.'))),
       h('span', { class: 'spacer' }), status),
-    stage,
-    h('div', { class: 'screen-tools' },
-      mobile ? null : kbBtn,
-      pasteToggle,
-      h('button', { class: 'btn', onclick: shot }, ic('camera', 17), mobile ? '' : t('Screenshot')),
-      recBtn,
-      mobile ? null : seg([[0, t('Ajustar')], [2, '2×'], [3, '3×'], [4, '4×']], scale, (v) => { scale = v; fit(); }),
-      quality,
-      h('span', { class: 'tool-sep' }),
-      soundBtn,
-      soundBox,
-      seg([[5, '5'], [15, '15'], [30, '30 fps']], fps, (v) => { fps = v; localStorage.setItem('cpz.fps', v); start(); }),
-      h('span', { class: 'spacer' }),
-      mobile ? null : stats,
-      mobile ? null : vkBtn),
-    panel,
-    kbWrap));
+    h('div', { class: 'console' },
+      ...parts())));
   requestAnimationFrame(fit);
   addEventListener('resize', fit);
 
@@ -359,7 +364,7 @@ export function render(root, { layout }) {
     alive = false;
     stopRec();
     releaseAll();
-    offQ(); quality._dispose?.(); up.dispose(); offAErr();
+    offQ(); up.dispose(); offAErr();
     offBin(); offErr(); clearInterval(tick);
     removeEventListener('resize', fit);
     removeEventListener('blur', releaseAll);

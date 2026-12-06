@@ -617,3 +617,40 @@ button.more-item { width: 100%; border: 0; background: none; font: inherit; colo
 
 .perms li.perm-warn { color: var(--warn, #d9822b); }
 .perms li.perm-warn small { font-size: .85em; }
+
+/* ── ecrã remoto: consola única (ecrã + barra + teclado) ── */
+.console { border-radius: var(--r-xl); background: var(--surface); border: 1px solid var(--line); overflow: hidden; box-shadow: var(--shadow); }
+.console .screen-stage { border: 0; border-radius: 0; box-shadow: none; }
+.console .screen-stage.capturing { box-shadow: inset 0 0 0 3px var(--accent); }
+.console .screen-tools { gap: 6px 4px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--surface-2, var(--surface)); }
+.console .tg { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.console .screen-tools .btn:not(.primary):not(.on):not(.recording) { border-color: transparent; background: transparent; box-shadow: none; }
+.console .screen-tools .btn:not(.primary):not(.recording):hover { background: var(--surface-3); }
+.console .screen-tools .tool-sep { margin: 0 8px; height: 22px; }
+.console .vk-wrap { padding: 14px; border-top: 1px solid var(--line); background: var(--bg-2); }
+.console .vk-board { box-shadow: inset 0 0 0 1px #2a2536; }
+.console .panel, .console .paste-panel { margin: 0; border-radius: 0; border-left: 0; border-right: 0; }
+.console .screen-stage { padding: 18px 18px 14px; }
+.console .screen-tools { padding: 8px 12px; row-gap: 4px; }
+.console .screen-tools .btn { padding: 0 10px; }
+.console .screen-tools .tool-sep { margin: 0 4px; }
+.console .screen-tools > .spacer { flex: 1 1 8px; }
+.console .vk-wrap { padding: 12px 14px 16px; }
+/* variantes A/B */
+.console .screen-tools[hidden] { display: none; }
+.console .bar-top { border-top: 0; border-bottom: 1px solid var(--line); }
+.console .bar-set { border-top: 0; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+.console .screen-stage { padding-bottom: 6px; }
+.console .vk-wrap { border-top: 0; padding-top: 6px; background: radial-gradient(ellipse at center top, var(--surface-3), var(--bg-2)); }
+
+/* barra única: botões que mudam de opção mantêm o tamanho */
+.console .screen-tools { gap: 6px; }
+.btn.cycle { min-width: 104px; justify-content: flex-start; }
+[data-layout="mobile"] .btn.cycle { min-width: 0; }
+.console .bar-top .btn { white-space: nowrap; }
+.console .bar-top .btn.rec-btn, .console .bar-top .btn.recording { min-width: 112px; justify-content: center; }
+
+/* operação em curso (instalar / remover) */
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--accent); display: inline-block; animation: spin .8s linear infinite; flex: none; }
+.job-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent-2); background: var(--accent-soft); padding: 6px 12px; border-radius: 99px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inst-row.busy .icon-btn:disabled { opacity: .35; cursor: default; }

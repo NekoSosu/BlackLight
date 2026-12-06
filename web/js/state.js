@@ -196,6 +196,7 @@ async function confirmHardware(pkg) {
 }
 
 export async function installApp(pkg) {
+  if (S.progress.has(pkg)) return;
   if (!(await confirmHardware(pkg))) return;
   S.progress.set(pkg, { package: pkg, stage: 'queued', pct: 0, msg: 'A preparar…' });
   emit('progress', { package: pkg });
@@ -204,6 +205,12 @@ export async function installApp(pkg) {
 }
 
 export async function removeApp(pkg) {
+  if (S.progress.has(pkg)) return;                 // já há uma operação em curso: ignora cliques repetidos
+  S.progress.set(pkg, { package: pkg, stage: 'remove', pct: 0, msg: 'A remover…' });
+  emit('progress', { package: pkg });
   try { await privCall('apps.remove', { package: pkg }, 300000); }
-  catch (e) { if (!(e instanceof Cancelled)) import('./bugreport.js').then((m) => m.errorToast(e.message, `Remove failed: ${pkg}`)); }
+  catch (e) {
+    S.progress.delete(pkg); emit('progress', { package: pkg });
+    if (!(e instanceof Cancelled)) import('./bugreport.js').then((m) => m.errorToast(e.message, `Remove failed: ${pkg}`));
+  }
 }

@@ -126,3 +126,18 @@
 [data-layout="mobile"] .chat-cmds { left: 8px; right: 8px; }
 
 [data-layout="mobile"] .term-m { margin: -8px -10px -24px; padding: 0 8px; height: calc(100dvh - 57px - 68px - env(safe-area-inset-bottom)); min-height: 0; }
+
+[data-layout="mobile"] .console { border-radius: 16px; margin: 0 -6px; }
+[data-layout="mobile"] .console .screen-tools { padding: 8px; }
+[data-layout="mobile"] .console .tool-sep { display: none; }
+[data-layout="mobile"] .console .vk-wrap { padding: 8px 4px; }
+[data-layout="mobile"] .console .vk-board { margin: 0; }
+[data-layout="mobile"] .screen-m .console .screen-stage { margin: 0; }
+[data-layout="mobile"] .console .screen-stage { padding: 10px 8px; }
+[data-layout="mobile"] .console { margin: 0; }
+[data-layout="mobile"] .console .bar-top { flex-wrap: nowrap; gap: 2px; padding: 8px 6px; }
+[data-layout="mobile"] .console .bar-top .btn { padding: 0 9px; flex: none; }
+[data-layout="mobile"] .console .bar-top .btn.cycle svg { display: none; }
+[data-layout="mobile"] .console .bar-top .spacer { flex: 1 1 0; min-width: 0; }
+[data-layout="mobile"] .console .bar-top .sound-box { flex: none; }
+[data-layout="mobile"] .console .bar-top .btn.rec-btn.recording { min-width: 0; }

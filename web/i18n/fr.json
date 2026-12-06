@@ -431,5 +431,9 @@
  "Vai instalar na mesma, mas as funções que dependem da câmara não vão funcionar.": "Elle s'installera quand même, mais les fonctions qui dépendent de la caméra ne marcheront pas.",
  "{name} precisa de câmara": "{name} a besoin d'une caméra",
  "Instalar mesmo assim": "Installer quand même",
- "este CPZ não tem câmara": "ce CPZ n'a pas de caméra"
+ "este CPZ não tem câmara": "ce CPZ n'a pas de caméra",
+ "Som": "Son",
+ "Tamanho do ecrã": "Taille de l’écran",
+ "Qualidade da imagem": "Qualité d’image",
+ "O pacote é desinstalado do CPZ (apt remove).": "Le paquet est désinstallé du CPZ (apt remove)."
 }
